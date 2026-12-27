@@ -17,8 +17,9 @@
   dot beside its name; colours no longer repeat after the first four.
 - **Footer.** Removed the leftover `· zool-theme` text from the footer.
 - **Monthly cost.** The metric now totals every paid node in one currency: English reads it
-  in USD (`$`), Chinese converts with the `usdCnyRate` setting (default 7.2) and reads the
-  total in CNY (`¥`) with the rate beside the node count.
+  in USD (`$`), Chinese converts and reads the total in CNY (`¥`) with the rate beside the
+  node count. Rates come from a configurable Frankfurter endpoint (`costRateApiUrl`), are
+  cached in the browser and refreshed at most once a day; built-in rates cover offline use.
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.

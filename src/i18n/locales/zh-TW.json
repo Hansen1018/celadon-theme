@@ -33,7 +33,7 @@
     "attention": "需要注意",
     "allClear": "均未接近上限",
     "costNodes_other": "共 {{count}} 台付費節點",
-    "costRate": "匯率 1 USD = ¥{{rate}}",
+    "costRate": "匯率 1 USD = ¥{{rate}} · 每日更新",
     "regions_other": "{{count}} 個地區"
   },
   "toolbar": {

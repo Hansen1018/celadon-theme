@@ -67,14 +67,14 @@
         "name": "Show monthly cost · 显示月度成本",
         "type": "switch",
         "default": true,
-        "help": "Sums all paid node prices over 30 days: USD in English, CNY in Chinese. 按月折算全部付费节点价格：英文为美元，中文为人民币。"
+        "help": "Sums all paid node prices over 30 days with daily exchange rates: USD in English, CNY in Chinese. 按月折算全部付费节点价格，汇率每日更新：英文为美元，中文为人民币。"
       },
       {
-        "key": "usdCnyRate",
-        "name": "USD → CNY exchange rate · 美元兑人民币汇率",
-        "type": "number",
-        "default": 7.2,
-        "help": "CNY per USD, used for the Chinese monthly-cost total. 1 美元折算的人民币，用于中文界面月度成本合计。"
+        "key": "costRateApiUrl",
+        "name": "Exchange-rate API · 汇率接口",
+        "type": "string",
+        "default": "https://api.frankfurter.dev/v2/rates?base=USD",
+        "help": "Fetched at most once a day and cached in the browser for the monthly-cost total. 每月最多请求一次并缓存，用于月度成本折算。"
       },
       {
         "key": "showGroups",

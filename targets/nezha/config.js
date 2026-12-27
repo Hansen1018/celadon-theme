@@ -9,7 +9,7 @@ window.CeladonConfig = {
   // siteTitle: '', // overrides the site name from the dashboard settings
   // showOverview: true, // overview metrics on the home page
   // showCost: true, // monthly cost summary (needs billing data in the public note)
-  // usdCnyRate: 7.2, // CNY per USD, used for the Chinese monthly cost total
+  // costRateApiUrl: 'https://api.frankfurter.dev/v2/rates?base=USD', // daily exchange-rate source
   // showRegions: true, // region filter row
   // showGroups: true, // offer the group filter
   // defaultGrouped: false, // default state of the visitor’s “Show by group” button

@@ -11,10 +11,11 @@ import {
 } from '@ant-design/icons'
 import { adapter, useStore, useVisibleNodes } from '@/app/store'
 import { setDensity, setGrouping, setView, useDensity, useGrouping, useView } from '@/app/prefs'
+import { useExchangeRates } from '@/app/rates'
 import type { View } from '@/core/settings'
 import type { NodeInfo, Snapshot } from '@/core/model'
 import { formatMoney, formatNumber, formatPercent, monthlyCost, ratio, splitBytes, splitSpeed } from '@/core/format'
-import { costCurrency, totalMonthlyCost } from '@/core/cost'
+import { costCurrency, FALLBACK_RATES, totalMonthlyCost } from '@/core/cost'
 import { regionName, stripFlag } from '@/core/region'
 import { groupCounts, parseFilterQuery, sectionize, serializeFilterQuery, type Filter } from '@/core/filter'
 import { levelFor, type Level } from '@/components/meters'
@@ -154,6 +155,7 @@ export function HomePage() {
   const settings = useStore((s) => s.settings)
   const description = useStore((s) => s.site?.description)
   const costTarget = costCurrency(i18n.language)
+  const costRates = useExchangeRates(settings.costRateApiUrl)
   const view = useView(settings.defaultView)
   const density = useDensity(settings.defaultDensity)
   const grouping = useGrouping(settings.defaultGrouped ? 'grouped' : 'flat')
@@ -213,7 +215,7 @@ export function HomePage() {
       const m = monthlyCost(n.price, n.billingCycle)
       if (m > 0) costs.push({ amount: m, currency: n.currency })
     }
-    const costTotal = totalMonthlyCost(costs, costTarget, settings.usdCnyRate)
+    const costTotal = totalMonthlyCost(costs, costTarget, costRates)
     return {
       up,
       down,
@@ -226,7 +228,7 @@ export function HomePage() {
       cost: costTotal > 0 ? formatMoney(costTotal, costTarget === 'CNY' ? '¥' : '$') : '',
       paid: costs.length,
     }
-  }, [nodes, snapshots, costTarget, settings.usdCnyRate])
+  }, [nodes, snapshots, costTarget, costRates])
 
   const visible = useMemo(
     () => (settings.showOffline ? nodes : nodes.filter((n) => snapshots[n.id]?.online || (!fed && !snapshots[n.id]))),
@@ -354,7 +356,7 @@ export function HomePage() {
                 value={`${totals.cost}${t('unit.perMonth')}`}
                 sub={
                   costTarget === 'CNY'
-                    ? `${t('overview.costNodes', { count: totals.paid })} · ${t('overview.costRate', { rate: formatNumber(settings.usdCnyRate) })}`
+                    ? `${t('overview.costNodes', { count: totals.paid })} · ${t('overview.costRate', { rate: formatNumber(costRates.CNY ?? FALLBACK_RATES.CNY, 2) })}`
                     : t('overview.costNodes', { count: totals.paid })
                 }
               />
