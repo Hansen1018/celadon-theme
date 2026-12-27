@@ -69,6 +69,7 @@ cpSync(nezhaDist, join(n, 'celadon-dist'), { recursive: true })
 const results = [
   zip(k, `celadon-komari-v${pkg.version}.zip`, readdirSync(k)),
   zip(n, `celadon-nezha-v${pkg.version}.zip`, ['celadon-dist']),
+  zip(root, 'dist.zip', ['dist']),
 ]
 writeFileSync(join(out, 'SHA256SUMS'), results.map((r) => `${r.sha}  ${r.name}`).join('\n') + '\n')
 rmSync(stage, { recursive: true, force: true })

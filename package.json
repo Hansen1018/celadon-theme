@@ -1,6 +1,6 @@
 {
   "name": "celadon-theme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Celadon - a calm, component-driven status page theme for Komari and Nezha, built with Ant Design.",
   "license": "MIT",

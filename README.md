@@ -41,10 +41,10 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
 
 ## Install
 
-**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.1.0.zip` → select
+**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.1.1.zip` → select
 **Celadon**. Details and upgrades: [docs/install-komari.md](docs/install-komari.md).
 
-**Nezha** — unzip `celadon-nezha-v0.1.0.zip`, then mount `celadon-dist/` over the template the
+**Nezha** — unzip `celadon-nezha-v0.1.1.zip`, then mount `celadon-dist/` over the template the
 dashboard uses:
 
 ```yaml
@@ -57,6 +57,8 @@ services:
 
 Then `docker compose up -d`. Options and rollback: [docs/install-nezha.md](docs/install-nezha.md).
 On Nezha settings live in `celadon-dist/config.js`; no rebuild is needed.
+
+Every release also attaches `dist.zip` with both raw builds (`dist/komari/` and `dist/nezha/`).
 
 ## Settings
 

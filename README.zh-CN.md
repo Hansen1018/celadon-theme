@@ -39,10 +39,10 @@ Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与�
 
 ## 安装
 
-**Komari** — 管理后台 → 设置 → 主题 → 上传 `celadon-komari-v0.1.0.zip` → 选择 **Celadon**。
+**Komari** — 管理后台 → 设置 → 主题 → 上传 `celadon-komari-v0.1.1.zip` → 选择 **Celadon**。
 详见 [docs/install-komari.md](docs/install-komari.md)。
 
-**Nezha** — 解压 `celadon-nezha-v0.1.0.zip`，把 `celadon-dist/` 挂载到 dashboard 使用的模板目录：
+**Nezha** — 解压 `celadon-nezha-v0.1.1.zip`，把 `celadon-dist/` 挂载到 dashboard 使用的模板目录：
 
 ```yaml
 services:
@@ -54,6 +54,8 @@ services:
 
 然后 `docker compose up -d`。详见 [docs/install-nezha.md](docs/install-nezha.md)。
 Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
+
+每个 Release 也会附带 `dist.zip`，内含原始构建目录（`dist/komari/` 和 `dist/nezha/`）。
 
 ## 设置
 
