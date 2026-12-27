@@ -51,6 +51,7 @@ Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与�
   地区筛选和排序，筛选条件会同步到 URL。
 - **节点详情**：CPU / 内存 / 磁盘 / 网络 / 负载、系统 / 网络 / 账单信息、7 天上报网格，以及
   **负载 / 延迟 / 在线** 三个图表的 Charts 区，延迟目标各有颜色圆点，并支持「消峰」。
+  当后端上报 GPU 数据时，处理器下方显示显卡名称，CPU 卡片右侧显示 GPU 使用率图表。
 - **Nezha 在线历史**：在线率、在线/离线时长、最后活跃、每日在线时间线、在线/离线时段
   （1 / 7 / 30 天）。
 - **四种语言**，浅色 / 深色 / 跟随系统。
@@ -96,7 +97,6 @@ Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
 | `defaultGrouped` | `false` | “按分组展示”按钮的默认状态 |
 | `showRegions` | `true` | 地区筛选 |
 | `showBilling` | `true` | 卡片与台账显示价格和到期 |
-| `showGpu` | `false` | 在处理器下方显示显卡名称，并在负载的 CPU 卡片右侧显示 GPU 使用率图表（需 GPU 数据） |
 | `showOffline` | `true` | 列出离线节点 |
 | `hiddenNodes` | `[]` | 在首页、搜索和切换器中隐藏的节点 |
 | `hideAdminEntry` | `false` | 隐藏登录按钮 |

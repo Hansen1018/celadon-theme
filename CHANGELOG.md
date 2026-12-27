@@ -2,10 +2,10 @@
 
 ## 0.1.1 — 2026-12-27
 
-- **GPU display (opt-in).** `showGpu` (off by default) shows the GPU model below the
-  processor in the System list, and a GPU usage chart to the right of the CPU card in the
-  Load tab. Usage comes from Komari's `gpu.average_usage` and Nezha's `state.gpu` /
-  `state.gpus`.
+- **GPU display.** When a node reports GPU data, its GPU model shows below the processor
+  in the System list and a GPU usage chart sits to the right of the CPU card in the Load
+  tab. GPU reporting is enabled by the backend's GPU checkbox; usage comes from Komari's
+  `gpu.average_usage` and Nezha's `state.gpu` / `state.gpus`.
 - **Contributor templates.** Added GitHub issue forms (bug report, feature request,
   question) and a pull-request template.
 - **README banner.** A 3000 × 1000 hero banner tops both READMEs at full width:

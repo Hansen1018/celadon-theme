@@ -135,7 +135,6 @@ export function NodePage({ id }: { id: string }) {
   const day = useDaySummary(nodeId, snap)
   const week = useWeekHistory(nodeId)
   const liveTick = useStore((s) => s.liveVersion)
-  const showGpu = useStore((s) => s.settings.showGpu)
 
   const liveNet = useMemo(() => {
     const points = getLive(nodeId)
@@ -262,7 +261,7 @@ export function NodePage({ id }: { id: string }) {
             [t('node.os'), node.os],
             [t('node.arch'), node.arch],
             [t('node.cpu'), node.cpuName + (node.cpuCores ? ` × ${node.cpuCores}` : '')],
-            ...(showGpu ? ([[t('node.gpu'), gpuText]] as [string, ReactNode][]) : []),
+            [t('node.gpu'), gpuText],
             [t('node.virtualization'), node.virtualization],
             [t('node.kernel'), node.kernel],
           ]}

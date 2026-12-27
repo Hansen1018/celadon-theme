@@ -127,7 +127,6 @@ function ChartCard({ title, value, children }: { title: string; value?: string; 
 
 function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: HistoryPoint[]; hours: number; snap?: Snapshot }) {
   const { t } = useTranslation()
-  const showGpu = useStore((s) => s.settings.showGpu)
   const memTotal = snap?.memTotal || node.memTotal
   const diskTotal = snap?.diskTotal || node.diskTotal
   const last = points[points.length - 1]
@@ -138,7 +137,7 @@ function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: His
       <ChartCard title={t('metric.cpu')} value={last ? `${formatPercent(last.cpu)}%` : undefined}>
         <HistoryChart points={points} hours={hours} yMax={100} format={(v) => `${formatNumber(v, 0)}%`} series={[s('cpu', t('metric.cpu'), 'var(--chart-1)', (p) => p.cpu)]} />
       </ChartCard>
-      {showGpu && snap?.gpu !== undefined && (
+      {snap?.gpu !== undefined && (
         <ChartCard title={t('metric.gpu')} value={last ? `${formatPercent(last.gpu ?? 0)}%` : undefined}>
           <HistoryChart points={points} hours={hours} yMax={100} format={(v) => `${formatNumber(v, 0)}%`} series={[s('gpu', t('metric.gpu'), 'var(--chart-2)', (p) => p.gpu ?? 0)]} />
         </ChartCard>

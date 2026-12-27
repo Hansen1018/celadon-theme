@@ -103,13 +103,6 @@
         "default": true
       },
       {
-        "key": "showGpu",
-        "name": "Show GPU · 显示显卡",
-        "type": "switch",
-        "default": false,
-        "help": "Show the GPU name below the processor and a GPU usage chart beside the CPU chart. Off by default. 在处理器下方显示显卡名称，并在负载的 CPU 卡片右侧显示 GPU 使用率图表。默认关闭。"
-      },
-      {
         "key": "showOffline",
         "name": "List offline nodes · 显示离线节点",
         "type": "switch",

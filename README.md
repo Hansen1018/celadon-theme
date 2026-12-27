@@ -52,7 +52,9 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
   reading one node at a time. Filter by group and region, sort, and share the filter in the URL.
 - **Node pages.** Live CPU / memory / disk / network / load readings, system, network and billing
   descriptions, a 7-day reporting grid, and a Charts section with **Load**, **Latency** and
-  **Online** tabs, each latency target with its own colour dot, plus a Peak cut button.
+  **Online** tabs, each latency target with its own colour dot, plus a Peak cut button. When the
+  backend reports GPU data, the GPU name sits below the processor and a GPU usage chart next to
+  the CPU card.
 - **Nezha online history.** Online rate, online and offline time, last active, daily timeline and
   online/offline periods (1 / 7 / 30 days).
 - **Four languages**, light, dark or system appearance.
@@ -99,7 +101,6 @@ Management: the Nezha build under `dist/` with a non-empty `dist/index.html`.
 | `defaultGrouped` | `false` | Default state of the visitor's "Show by group" button |
 | `showRegions` | `true` | Region filter |
 | `showBilling` | `true` | Price and expiry on cards and ledger |
-| `showGpu` | `false` | GPU name below the processor and a GPU usage chart beside the CPU card (needs GPU data) |
 | `showOffline` | `true` | List offline nodes |
 | `hiddenNodes` | `[]` | Nodes hidden from the home page, search and node switcher |
 | `hideAdminEntry` | `false` | Hide the sign-in button |
