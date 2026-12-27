@@ -1,0 +1,125 @@
+name: 🐛 Bug Report
+description: Report a bug, regression, or rendering issue in Celadon.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Required fields are marked with *.
+
+        **Before opening:**
+        - Search [existing issues](https://github.com/Hansen1018/celadon-theme/issues) for duplicates
+        - Try the [latest release](https://github.com/Hansen1018/celadon-theme/releases)
+        - Check the [README](https://github.com/Hansen1018/celadon-theme#readme) and [docs](https://github.com/Hansen1018/celadon-theme/tree/main/docs)
+
+  - type: dropdown
+    id: bug-type
+    attributes:
+      label: Bug Type *
+      description: What kind of bug is this?
+      options:
+        - Bug
+        - Regression (used to work, no longer works)
+        - Visual / rendering issue
+        - Build or packaging error
+        - Browser compatibility issue
+        - Data mapping / API issue
+    validations:
+      required: true
+
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend *
+      description: Which backend does this happen on?
+      options:
+        - Komari
+        - Nezha
+        - Both
+        - Demo data
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: affected-area
+    attributes:
+      label: Affected Area *
+      description: Which part of the theme is affected?
+      options:
+        - UI components (src/components/)
+        - App state / routing (src/app/)
+        - Core model / helpers (src/core/)
+        - Komari adapter (src/adapters/komari/)
+        - Nezha adapter (src/adapters/nezha/)
+        - Demo adapter (src/adapters/demo/)
+        - i18n / translations (src/i18n/)
+        - Styles / design tokens (src/styles/)
+        - Build / packaging (scripts/)
+        - Documentation
+        - Other / Not Sure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Celadon version *
+      description: Release number or commit SHA.
+      placeholder: "0.1.1"
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / device
+      description: Browser and viewport, if this is a visual issue.
+      placeholder: "Chrome 142, 1440px desktop"
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce *
+      description: Minimal numbered steps to trigger the bug.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior *
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior *
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots / Logs
+      description: Paste screenshots, browser console output, or build output here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues for duplicates
+          required: true
+        - label: I can reproduce this with the latest release or main
+          required: true

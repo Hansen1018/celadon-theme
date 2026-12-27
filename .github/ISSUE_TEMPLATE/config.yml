@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 README & install docs
+    url: https://github.com/Hansen1018/celadon-theme#readme
+    about: Installation, settings and languages
+  - name: 🧭 Architecture & component notes
+    url: https://github.com/Hansen1018/celadon-theme/tree/main/docs
+    about: Data flow, adapters and the component layer
+  - name: 📦 Releases
+    url: https://github.com/Hansen1018/celadon-theme/releases
+    about: Changelog and version downloads
+  - name: 🔒 Security Advisory
+    url: https://github.com/Hansen1018/celadon-theme/security/advisories/new
+    about: Report security vulnerabilities privately (do NOT open a public issue)

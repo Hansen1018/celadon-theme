@@ -1,0 +1,92 @@
+name: ✨ Feature Request
+description: Suggest a new feature or enhancement for Celadon.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Strong requests describe a **problem** (not just a solution) and show you've thought about trade-offs.
+
+  - type: dropdown
+    id: feature-type
+    attributes:
+      label: Feature Type *
+      description: What kind of feature is this?
+      options:
+        - New feature
+        - Enhancement to existing feature
+        - UI / UX improvement
+        - Accessibility improvement
+        - Performance improvement
+        - Documentation improvement
+        - New backend adapter
+    validations:
+      required: true
+
+  - type: dropdown
+    id: affected-area
+    attributes:
+      label: Affected Area *
+      description: Which part of the theme would this touch?
+      options:
+        - UI components (src/components/)
+        - App state / routing (src/app/)
+        - Core model / helpers (src/core/)
+        - Komari adapter (src/adapters/komari/)
+        - Nezha adapter (src/adapters/nezha/)
+        - i18n / translations (src/i18n/)
+        - Styles / design tokens (src/styles/)
+        - Build / packaging (scripts/)
+        - Documentation
+        - Other / Not Sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      description: Which backend should this work on?
+      options:
+        - Both
+        - Komari
+        - Nezha
+        - Not applicable
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case *
+      description: What problem does this solve? What's your workflow?
+      placeholder: I am trying to ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution *
+      description: How do you imagine it working?
+      placeholder: Add a ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other approaches you thought about, and why they're worse.
+    validations:
+      required: false
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Mockups / Examples
+      description: Links to sites that already do this well, or paste screenshots / layouts.
+    validations:
+      required: false

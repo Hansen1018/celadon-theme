@@ -1,0 +1,45 @@
+name: ❓ Question
+description: Ask how to install, configure, or use Celadon.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before asking, please check the [README](https://github.com/Hansen1018/celadon-theme#readme) and the [install docs](https://github.com/Hansen1018/celadon-theme/tree/main/docs).
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question *
+      placeholder: What would you like to know?
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Steps taken, docs read, error messages, screenshots.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - Komari
+        - Nezha
+        - Both
+        - Not sure
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Celadon version
+      placeholder: "0.1.1"
+    validations:
+      required: false
