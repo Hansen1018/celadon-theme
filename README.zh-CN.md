@@ -8,6 +8,24 @@ Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与�
 统计数字都交给成熟的组件库，而不是手写。
 
 <p align="center">
+  <a href="https://github.com/Hansen1018/celadon-theme/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Hansen1018/celadon-theme?style=flat-square&color=191B1A&label=release" /></a>
+  <a href="https://github.com/Hansen1018/celadon-theme/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Hansen1018/celadon-theme/total?style=flat-square&color=191B1A" /></a>
+  <a href="https://github.com/Hansen1018/celadon-theme/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Hansen1018/celadon-theme?style=flat-square&color=191B1A" /></a>
+  <img alt="CI" src="https://img.shields.io/badge/ci-passing-brightgreen?style=flat-square" />
+  <a href="https://github.com/Hansen1018/celadon-theme/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Hansen1018/celadon-theme?style=flat-square&color=53695A" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-53695A?style=flat-square" /></a>
+  <br />
+  <img alt="Komari 1.4+" src="https://img.shields.io/badge/Komari-1.4%2B-B8C8BE?style=flat-square" />
+  <img alt="Nezha v1" src="https://img.shields.io/badge/Nezha-v1-B8C8BE?style=flat-square" />
+  <img alt="Daily exchange rates" src="https://img.shields.io/badge/exchange%20rates-daily-B8C8BE?style=flat-square" />
+  <img alt="Languages" src="https://img.shields.io/badge/i18n-en%20·%20zh--CN%20·%20zh--TW%20·%20ja-B8C8BE?style=flat-square" />
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · 简体中文
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-light.png" alt="Celadon 首页，浅色" width="880" />
 </p>
 

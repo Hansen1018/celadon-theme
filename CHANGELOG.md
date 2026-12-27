@@ -23,6 +23,8 @@
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.
+- **README badges.** Added the release, downloads, stars, CI, last-commit and licence
+  badges, the Komari / Nezha / daily-exchange-rate / i18n badges, and the language switch.
 
 ## 0.1.0 — 2026-12-27
 
