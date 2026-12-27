@@ -45,3 +45,9 @@ export function cutPingPeaks(rows: readonly PingChartRow[]): PingChartRow[] {
   }
   return out
 }
+
+/** A unique, theme-neutral hue for every latency series (golden-angle spacing). */
+export function pingColor(index: number): string {
+  const hue = (index * 137.508 + 190) % 360
+  return `hsl(${hue.toFixed(1)} 62% ${index % 2 === 0 ? 46 : 58}%)`
+}

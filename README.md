@@ -30,7 +30,7 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
   reading one node at a time. Filter by group and region, sort, and share the filter in the URL.
 - **Node pages.** Live CPU / memory / disk / network / load readings, system, network and billing
   descriptions, a 7-day reporting grid, and a Charts section with **Load**, **Latency** and
-  **Online** tabs, plus a Peak cut button for the latency chart.
+  **Online** tabs, each latency target with its own colour dot, plus a Peak cut button.
 - **Nezha online history.** Online rate, online and offline time, last active, daily timeline and
   online/offline periods (1 / 7 / 30 days).
 - **Four languages**, light, dark or system appearance.

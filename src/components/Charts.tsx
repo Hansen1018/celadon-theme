@@ -16,12 +16,10 @@ import {
 import { adapter, getLive, useStore } from '@/app/store'
 import type { HistoryPoint, NodeInfo, PingData, Snapshot } from '@/core/model'
 import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed } from '@/core/format'
-import { buildPingRows, cutPingPeaks } from '@/core/ping'
+import { buildPingRows, cutPingPeaks, pingColor } from '@/core/ping'
 import { OnlineHistory } from './OnlineHistory'
 
 type Tab = 'load' | 'ping' | 'online'
-
-const PING_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)']
 
 function useTimeFormats(hours: number) {
   const { i18n } = useTranslation()
@@ -211,7 +209,7 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
                 dataKey={String(task.id)}
                 name={task.name}
                 type="monotone"
-                stroke={PING_COLORS[data.tasks.indexOf(task) % PING_COLORS.length]}
+                stroke={pingColor(data.tasks.indexOf(task))}
                 strokeWidth={1.5}
                 dot={false}
                 connectNulls={false}
@@ -234,7 +232,10 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
                 })
               }
             >
-              {task.name}
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: pingColor(data.tasks.indexOf(task)) }} />
+                {task.name}
+              </span>
             </Checkbox>
             <span className="num ml-auto text-muted">{t('node.avg')} {formatNumber(task.avg, 1)} ms</span>
             <span className="num text-muted">{t('node.min')} {formatNumber(task.min, 0)}</span>

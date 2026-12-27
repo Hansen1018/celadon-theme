@@ -13,6 +13,8 @@
   one-point fragments that render nothing.
 - **Peak cut.** The Latency tab has a Peak cut (`消峰`) button that clamps each target's
   spikes at its own 95th percentile so the line stays readable.
+- **Distinct latency colours.** Every latency target gets its own curve colour and a matching
+  dot beside its name; colours no longer repeat after the first four.
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.

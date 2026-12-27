@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPingRows, cutPingPeaks } from '../src/core/ping'
+import { buildPingRows, cutPingPeaks, pingColor } from '../src/core/ping'
 
 describe('buildPingRows', () => {
   it('pivots Nezha time-sorted points into one continuous row per timestamp', () => {
@@ -46,5 +46,12 @@ describe('cutPingPeaks', () => {
       { at: 2000, task: 1, value: 5000 },
     ])
     expect(cutPingPeaks(rows)).toEqual(rows)
+  })
+})
+
+describe('pingColor', () => {
+  it('gives every task a different colour, even past the old four-colour palette', () => {
+    const colors = Array.from({ length: 100 }, (_, i) => pingColor(i))
+    expect(new Set(colors).size).toBe(colors.length)
   })
 })
