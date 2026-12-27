@@ -2,6 +2,9 @@
 
 ## 0.1.1 — 2026-12-27
 
+- **README banner.** A 3000 × 1000 hero banner tops both READMEs at full width:
+  Celadon wordmark, the theme tagline, and a collage of the real home, chart, latency and
+  dark screenshots.
 - **Deep blue-grey dark palette.** The near-black dark canvas (`#111412`) is replaced by a
   deep blue-grey slate: `--paper #1c2430`, `--surface #243040`, `--wash #2c394a`, with
   matching text and border tokens. Contrast: ink on paper 13.9:1, muted on paper 7.4:1.

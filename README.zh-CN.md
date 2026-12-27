@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.png" alt="Celadon 青瓷 — 为 Komari 与 Nezha 打造的平静状态页主题" width="100%" />
+</p>
+
 # Celadon 青瓷
 
 **为 [Komari](https://github.com/komari-monitor/komari) 和 [Nezha](https://github.com/nezhahq/nezha)

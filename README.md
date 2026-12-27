@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.png" alt="Celadon — a calm status page theme for Komari and Nezha" width="100%" />
+</p>
+
 # Celadon
 
 **A calm status page for [Komari](https://github.com/komari-monitor/komari) and
