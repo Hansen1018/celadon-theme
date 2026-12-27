@@ -17,7 +17,7 @@ dialogs, tabs and statistics come from a mature component library instead of han
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-53695A?style=flat-square" /></a>
   <br />
   <img alt="Komari 1.4+" src="https://img.shields.io/badge/Komari-1.4%2B-B8C8BE?style=flat-square" />
-  <img alt="Nezha v1" src="https://img.shields.io/badge/Nezha-v1-B8C8BE?style=flat-square" />
+  <img alt="Nezha v2" src="https://img.shields.io/badge/Nezha-v2-B8C8BE?style=flat-square" />
   <img alt="Daily exchange rates" src="https://img.shields.io/badge/exchange%20rates-daily-B8C8BE?style=flat-square" />
   <img alt="Languages" src="https://img.shields.io/badge/i18n-en%20·%20zh--CN%20·%20zh--TW%20·%20ja-B8C8BE?style=flat-square" />
 </p>
