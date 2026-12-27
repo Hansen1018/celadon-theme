@@ -2,10 +2,13 @@
 
 ## 0.1.1 — 2026-12-27
 
-- **GPU display.** When a node reports GPU data, its GPU model shows below the processor
-  in the System list and a GPU usage chart sits to the right of the CPU card in the Load
-  tab. GPU reporting is enabled by the backend's GPU checkbox; usage comes from Komari's
-  `gpu.average_usage` and Nezha's `state.gpu` / `state.gpus`.
+- **GPU display.** Every reported GPU is listed by name under the processor with its own
+  utilisation, and the GPU card to the right of the CPU card plots one line per card with
+  a matching colour dot. GPU reporting is enabled by the backend's GPU checkbox; usage
+  comes from Komari's `gpu.detailed_info` / `gpu_devices` and Nezha's `state.gpu` /
+  `state.gpus`.
+- **Memory chart: Swap.** The Memory card in the Load tab draws Swap as its own right-axis
+  series and shows `Swap used / total` beneath the chart.
 - **Contributor templates.** Added GitHub issue forms (bug report, feature request,
   question) and a pull-request template.
 - **README banner.** A 3000 × 1000 hero banner tops both READMEs at full width:

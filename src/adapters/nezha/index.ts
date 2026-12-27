@@ -245,12 +245,12 @@ export function mapState(s: NezhaServer, now: number): Snapshot {
   const parsed = s.last_active ? Date.parse(s.last_active) : NaN
   const last = parsed > 0 ? parsed : 0
   const gpuValues = st.gpus?.length ? st.gpus.map((g) => g.utilization ?? 0) : (st.gpu ?? [])
-  const gpu = gpuValues.length ? gpuValues.reduce((sum, v) => sum + v, 0) / gpuValues.length : undefined
+  const gpus = gpuValues.map((utilization, i) => ({ name: h.gpu?.[i] ?? '', utilization }))
   return {
     online: last > 0 && now - last < OFFLINE_AFTER_MS,
     at: last || (s.last_active ? 0 : now),
     cpu: st.cpu ?? 0,
-    gpu,
+    gpus: gpus.length ? gpus : undefined,
     memUsed: st.mem_used ?? 0,
     memTotal: h.mem_total ?? 0,
     swapUsed: st.swap_used ?? 0,

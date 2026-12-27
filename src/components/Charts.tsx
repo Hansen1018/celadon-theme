@@ -44,6 +44,8 @@ interface Series {
   label: string
   color: string
   pick: (p: HistoryPoint) => number
+  /** Right-axis series stay readable when one scale (Swap) is tiny beside another (Memory). */
+  yAxisId?: 'left' | 'right'
 }
 
 function chartRows(points: HistoryPoint[], series: Series[]) {
@@ -60,12 +62,16 @@ function HistoryChart({
   hours,
   format,
   yMax,
+  rightMax,
+  rightFormat,
 }: {
   points: HistoryPoint[]
   series: Series[]
   hours: number
   format: (v: number) => string
   yMax?: number
+  rightMax?: number
+  rightFormat?: (v: number) => string
 }) {
   const fmt = useTimeFormats(hours)
   const rows = chartRows(points, series)
@@ -82,6 +88,7 @@ function HistoryChart({
           minTickGap={30}
         />
         <YAxis
+          yAxisId="left"
           width={54}
           tickFormatter={(v: number) => format(v)}
           tick={{ fontSize: 10, fill: 'var(--muted)' }}
@@ -89,6 +96,18 @@ function HistoryChart({
           axisLine={false}
           domain={[0, yMax ?? 'auto']}
         />
+        {rightMax !== undefined && (
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            width={54}
+            tickFormatter={(v: number) => (rightFormat ?? format)(v)}
+            tick={{ fontSize: 10, fill: 'var(--muted)' }}
+            tickLine={false}
+            axisLine={false}
+            domain={[0, rightMax]}
+          />
+        )}
         <ChartTooltip
           labelFormatter={(label: unknown) => fmt.tooltip(Number(label))}
           formatter={(value: unknown) => format(Number(value))}
@@ -99,6 +118,7 @@ function HistoryChart({
             key={s.key}
             dataKey={s.key}
             name={s.label}
+            yAxisId={s.yAxisId ?? 'left'}
             type="monotone"
             stroke={s.color}
             fill={s.color}
@@ -128,18 +148,45 @@ function ChartCard({ title, value, children }: { title: string; value?: string; 
 function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: HistoryPoint[]; hours: number; snap?: Snapshot }) {
   const { t } = useTranslation()
   const memTotal = snap?.memTotal || node.memTotal
+  const swapTotal = snap?.swapTotal || node.swapTotal
   const diskTotal = snap?.diskTotal || node.diskTotal
   const last = points[points.length - 1]
   const s = (key: string, label: string, color: string, pick: (p: HistoryPoint) => number): Series => ({ key, label, color, pick })
+  const gpuReadings = snap?.gpus ?? []
 
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <ChartCard title={t('metric.cpu')} value={last ? `${formatPercent(last.cpu)}%` : undefined}>
         <HistoryChart points={points} hours={hours} yMax={100} format={(v) => `${formatNumber(v, 0)}%`} series={[s('cpu', t('metric.cpu'), 'var(--chart-1)', (p) => p.cpu)]} />
       </ChartCard>
-      {snap?.gpu !== undefined && (
-        <ChartCard title={t('metric.gpu')} value={last ? `${formatPercent(last.gpu ?? 0)}%` : undefined}>
-          <HistoryChart points={points} hours={hours} yMax={100} format={(v) => `${formatNumber(v, 0)}%`} series={[s('gpu', t('metric.gpu'), 'var(--chart-2)', (p) => p.gpu ?? 0)]} />
+      {gpuReadings.length > 0 && (
+        <ChartCard
+          title={t('metric.gpu')}
+          value={last && gpuReadings.length === 1 ? `${formatPercent(last.gpuUsage?.[0] ?? gpuReadings[0].utilization)}%` : undefined}
+        >
+          <HistoryChart
+            points={points}
+            hours={hours}
+            yMax={100}
+            format={(v) => `${formatNumber(v, 0)}%`}
+            series={gpuReadings.map((g, i) => ({
+              key: `gpu-${i}`,
+              label: g.name || `${t('metric.gpu')} ${i + 1}`,
+              color: pingColor(i),
+              pick: (p: HistoryPoint) => p.gpuUsage?.[i] ?? 0,
+            }))}
+          />
+          <ul className="mt-3 divide-y divide-line border-t border-line">
+            {gpuReadings.map((g, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-2 py-1.5 text-[12px]">
+                <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: pingColor(i) }} />
+                <span className="min-w-0 truncate" title={g.name || undefined}>
+                  {g.name || `${t('metric.gpu')} ${i + 1}`}
+                </span>
+                <span className="num ml-auto text-muted">{formatPercent(last?.gpuUsage?.[i] ?? g.utilization)}%</span>
+              </li>
+            ))}
+          </ul>
         </ChartCard>
       )}
       <ChartCard title={t('metric.memory')} value={last ? `${formatBytes(last.memUsed)} / ${formatBytes(memTotal)}` : undefined}>
@@ -147,12 +194,22 @@ function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: His
           points={points}
           hours={hours}
           yMax={memTotal || undefined}
+          rightMax={swapTotal || undefined}
+          rightFormat={(v) => formatBytes(v, 1)}
           format={(v) => formatBytes(v, 1)}
           series={[
             s('mem', t('metric.memory'), 'var(--chart-1)', (p) => p.memUsed),
-            ...(node.swapTotal ? [s('swap', t('metric.swap'), 'var(--chart-3)', (p) => p.swapUsed)] : []),
+            ...(swapTotal ? [{ ...s('swap', t('metric.swap'), 'var(--chart-3)', (p) => p.swapUsed), yAxisId: 'right' as const }] : []),
           ]}
         />
+        {swapTotal > 0 && (
+          <div className="mt-1.5 flex items-center justify-end gap-1.5 text-[11px] text-muted">
+            <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: 'var(--chart-3)' }} />
+            <span>
+              {t('metric.swap')} <span className="num">{formatBytes(last?.swapUsed ?? 0)} / {formatBytes(swapTotal)}</span>
+            </span>
+          </div>
+        )}
       </ChartCard>
       <ChartCard title={t('metric.disk')} value={last ? `${formatBytes(last.diskUsed)} / ${formatBytes(diskTotal)}` : undefined}>
         <HistoryChart points={points} hours={hours} yMax={diskTotal || undefined} format={(v) => formatBytes(v, 0)} series={[s('disk', t('metric.disk'), 'var(--chart-1)', (p) => p.diskUsed)]} />

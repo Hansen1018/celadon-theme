@@ -23,8 +23,8 @@ interface Seed {
   expiresInDays: number | null
   limit: number
   base: number
-  /** GPU model behind the opt-in GPU UI. */
-  gpu?: string
+  /** GPU models reported for the node. */
+  gpu?: string[]
   /**
    * How this node is failing, if it is: gone quiet a few minutes ago, down for days, never
    * reported, or reporting but late. One of each, so every state the theme draws is on screen.
@@ -33,9 +33,9 @@ interface Seed {
 }
 
 const SEEDS: Seed[] = [
-  { name: 'Tokyo Edge', region: 'JP', group: 'Edge', os: 'Debian GNU/Linux 12', cores: 4, mem: 8, disk: 80, price: 12, currency: '$', cycle: 30, expiresInDays: 18, limit: 2 * TB, base: 14, gpu: 'NVIDIA GeForce RTX 4090' },
+  { name: 'Tokyo Edge', region: 'JP', group: 'Edge', os: 'Debian GNU/Linux 12', cores: 4, mem: 8, disk: 80, price: 12, currency: '$', cycle: 30, expiresInDays: 18, limit: 2 * TB, base: 14, gpu: ['AMD Radeon RX 6800 XT', 'NVIDIA GeForce RTX 2060', 'Intel(R) Iris(R) Xe Graphics'] },
   { name: 'Hong Kong CN2', region: 'HK', group: 'Edge', os: 'Ubuntu 24.04 LTS', cores: 2, mem: 4, disk: 60, price: 88, currency: '¥', cycle: 30, expiresInDays: 42, limit: 1 * TB, base: 22 },
-  { name: 'San Jose', region: 'US', group: 'Core', os: 'Debian GNU/Linux 13', cores: 16, mem: 32, disk: 400, price: 240, currency: '$', cycle: 365, expiresInDays: 210, limit: 0, base: 9, gpu: 'NVIDIA H100 80GB HBM3' },
+  { name: 'San Jose', region: 'US', group: 'Core', os: 'Debian GNU/Linux 13', cores: 16, mem: 32, disk: 400, price: 240, currency: '$', cycle: 365, expiresInDays: 210, limit: 0, base: 9, gpu: ['NVIDIA H100 80GB HBM3'] },
   // A busy box: `base` drives CPU and network, and this one is meant to sit in the warning
   // band so the demo actually shows what a threshold looks like.
   { name: 'Frankfurt', region: 'DE', group: 'Core', os: 'Debian GNU/Linux 12', cores: 8, mem: 16, disk: 240, price: 9.5, currency: '€', cycle: 30, expiresInDays: 6, limit: 20 * TB, base: 58 },
@@ -59,7 +59,7 @@ const nodes: NodeInfo[] = SEEDS.map((s, i) => ({
   cpuName: i % 2 ? 'AMD EPYC 7B13' : 'Intel Xeon Platinum 8370C',
   cpuCores: s.cores,
   virtualization: i > 5 ? '' : 'kvm',
-  gpuName: s.gpu ?? '',
+  gpuName: (s.gpu ?? []).join(', '),
   kernel: '6.12.0',
   memTotal: s.mem * GB,
   swapTotal: i % 3 === 0 ? 2 * GB : 0,
@@ -102,7 +102,10 @@ function sampleLive(i: number, t: number): Snapshot {
   const n = nodes[i]
   const jitter = (k: number) => wave(t, i * 7 + k, 9_000 + k * 1_300) * 0.6 + Math.random() * 0.4
   const cpu = Math.min(98, s.base * (0.5 + jitter(1)))
-  const gpu = s.gpu ? Math.min(99, Math.max(0, 12 + wave(t, i * 11, 7_000) * 72)) : undefined
+  const gpus = s.gpu?.map((name, gi) => ({
+    name,
+    utilization: Math.min(99, Math.max(0, 12 + wave(t, i * 11 + gi * 3, 7_000 + gi * 900) * 72)),
+  }))
   const up = (40 + s.base * 60) * 1024 * (0.2 + jitter(2))
   const down = (60 + s.base * 90) * 1024 * (0.2 + jitter(3))
   const days = 3 + i * 17
@@ -110,7 +113,7 @@ function sampleLive(i: number, t: number): Snapshot {
     online: true,
     at: t,
     cpu,
-    gpu,
+    gpus,
     // One box runs hot on memory and one is nearly out of disk. A demo that never crosses a
     // threshold never shows the warning colours, which is most of what the instruments do.
     memUsed: n.memTotal * Math.min(0.97, (i === 6 ? 0.55 : 0.22) + 0.5 * wave(t, i, 60_000)),
@@ -223,7 +226,7 @@ export const demo: MonitorAdapter = {
     const out: HistoryPoint[] = []
     for (let k = 0; k <= points; k++) {
       const s = sample(i, end - (points - k) * step)
-      out.push({ at: s.at, cpu: s.cpu, gpu: s.gpu, memUsed: s.memUsed, swapUsed: s.swapUsed, diskUsed: s.diskUsed, netUp: s.netUp, netDown: s.netDown, load1: s.load1, tcp: s.tcp, udp: s.udp, process: s.process })
+      out.push({ at: s.at, cpu: s.cpu, gpuUsage: s.gpus?.map((g) => g.utilization), memUsed: s.memUsed, swapUsed: s.swapUsed, diskUsed: s.diskUsed, netUp: s.netUp, netDown: s.netDown, load1: s.load1, tcp: s.tcp, udp: s.udp, process: s.process })
     }
     return out
   },

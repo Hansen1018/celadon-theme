@@ -62,6 +62,11 @@ export function cleanSnapshot(s: Snapshot): Snapshot {
     if (typeof v === 'number' && !(Number.isFinite(v) && v >= 0)) (out as Record<string, unknown>)[key] = 0
   }
   out.cpu = Math.min(100, out.cpu)
-  if (out.gpu !== undefined) out.gpu = Math.min(100, out.gpu)
+  if (out.gpus) {
+    out.gpus = out.gpus.map((g) => ({
+      ...g,
+      utilization: Number.isFinite(g.utilization) ? Math.min(100, Math.max(0, g.utilization)) : 0,
+    }))
+  }
   return out
 }

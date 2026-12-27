@@ -53,8 +53,8 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
 - **Node pages.** Live CPU / memory / disk / network / load readings, system, network and billing
   descriptions, a 7-day reporting grid, and a Charts section with **Load**, **Latency** and
   **Online** tabs, each latency target with its own colour dot, plus a Peak cut button. When the
-  backend reports GPU data, the GPU name sits below the processor and a GPU usage chart next to
-  the CPU card.
+  backend reports GPU data, every GPU is listed by name below the processor and each gets its
+  own line in the GPU chart next to the CPU card. The Memory card also charts Swap.
 - **Nezha online history.** Online rate, online and offline time, last active, daily timeline and
   online/offline periods (1 / 7 / 30 days).
 - **Four languages**, light, dark or system appearance.

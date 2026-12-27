@@ -171,7 +171,7 @@ export function memoryBlocks(usedBytes: number, totalBytes: number, swapTotal = 
 export const pointFromSnapshot = (s: Snapshot): HistoryPoint => ({
   at: s.at,
   cpu: s.cpu,
-  gpu: s.gpu,
+  gpuUsage: s.gpus?.map((g) => g.utilization),
   memUsed: s.memUsed,
   swapUsed: s.swapUsed,
   diskUsed: s.diskUsed,

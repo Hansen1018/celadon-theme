@@ -69,13 +69,20 @@ export interface NodeInfo {
   note: string
 }
 
+export interface GpuReading {
+  /** Card model name from the backend, when it gave one. */
+  name: string
+  /** Utilisation, 0–100. */
+  utilization: number
+}
+
 export interface Snapshot {
   online: boolean
   /** Epoch ms of the report. */
   at: number
   cpu: number
-  /** Average GPU utilisation, 0–100. Undefined when the node reports no GPU data. */
-  gpu?: number
+  /** Per-GPU readings. Absent when the node reports no GPU data. */
+  gpus?: GpuReading[]
   memUsed: number
   memTotal: number
   swapUsed: number
@@ -104,8 +111,8 @@ export interface HistoryPoint {
    *  clock, so this is kept separately to deduplicate repeated reports. */
   reportedAt?: number
   cpu: number
-  /** Average GPU utilisation, 0–100. Absent when the backend has no GPU data. */
-  gpu?: number
+  /** Per-GPU utilisation, index-aligned with Snapshot.gpus. */
+  gpuUsage?: number[]
   memUsed: number
   swapUsed: number
   diskUsed: number

@@ -94,7 +94,7 @@ function pushLive(snapshots: Record<string, Snapshot>) {
       at,
       reportedAt: s.at,
       cpu: s.cpu,
-      gpu: s.gpu,
+      gpuUsage: s.gpus?.map((g) => g.utilization),
       memUsed: s.memUsed,
       swapUsed: s.swapUsed,
       diskUsed: s.diskUsed,

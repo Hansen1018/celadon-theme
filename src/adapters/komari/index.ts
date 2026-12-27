@@ -80,6 +80,12 @@ export interface KomariGpuReport {
   detailed_info?: { name?: string; memory_total?: number; memory_used?: number; utilization?: number; temperature?: number }[]
 }
 
+export interface KomariGpuDeviceHistory {
+  device_index?: number
+  device_name?: string
+  records?: { time: string; utilization?: number }[]
+}
+
 export interface KomariClientsFrame {
   status?: string
   data?: { online?: string[]; data?: Record<string, KomariReport> }
@@ -159,14 +165,16 @@ export function mapNode(n: KomariNode): NodeInfo {
 export function mapReport(r: KomariReport, online: boolean): Snapshot {
   const at = r.updated_at ? Date.parse(r.updated_at) : Date.now()
   const gpuDetail = r.gpu?.detailed_info ?? []
-  const gpuUsage = r.gpu
-    ? (r.gpu.average_usage ?? (gpuDetail.length ? gpuDetail.reduce((sum, d) => sum + (d.utilization ?? 0), 0) / gpuDetail.length : 0))
-    : undefined
+  const gpus = gpuDetail.length
+    ? gpuDetail.map((d) => ({ name: d.name ?? '', utilization: d.utilization ?? 0 }))
+    : r.gpu
+      ? [{ name: '', utilization: r.gpu.average_usage ?? 0 }]
+      : undefined
   return {
     online,
     at: Number.isFinite(at) ? at : Date.now(),
     cpu: r.cpu?.usage ?? 0,
-    gpu: gpuUsage,
+    gpus,
     memUsed: r.ram?.used ?? 0,
     memTotal: r.ram?.total ?? 0,
     swapUsed: r.swap?.used ?? 0,
@@ -200,7 +208,6 @@ export function mapRecord(r: KomariRecord): HistoryPoint {
   return {
     at: Date.parse(r.time),
     cpu: r.cpu ?? 0,
-    gpu: r.gpu ?? 0,
     memUsed: r.ram ?? 0,
     swapUsed: r.swap ?? 0,
     diskUsed: r.disk ?? 0,
@@ -212,6 +219,24 @@ export function mapRecord(r: KomariRecord): HistoryPoint {
     process: r.process ?? 0,
     totalUp: r.net_total_up,
     totalDown: r.net_total_down,
+  }
+}
+
+/** Fill per-GPU history from the `gpu_devices` block of /api/records/load. */
+export function mergeGpuHistory(points: HistoryPoint[], devices: Record<string, KomariGpuDeviceHistory>) {
+  const byTime = new Map<number, number[]>()
+  for (const [key, device] of Object.entries(devices)) {
+    const index = device.device_index ?? (Number(key) || 0)
+    for (const record of device.records ?? []) {
+      const at = Date.parse(record.time)
+      const row = byTime.get(at) ?? []
+      row[index] = record.utilization ?? 0
+      byTime.set(at, row)
+    }
+  }
+  for (const point of points) {
+    const usage = byTime.get(point.at)
+    if (usage) point.gpuUsage = usage.map((v) => v ?? 0)
   }
 }
 
@@ -287,12 +312,16 @@ export const komari: MonitorAdapter = {
   },
 
   async loadHistory(id, hours) {
-    const res = await request<Envelope<{ records?: KomariRecord[] }>>(
+    const res = await request<
+      Envelope<{ records?: KomariRecord[]; has_gpu_data?: boolean; gpu_devices?: Record<string, KomariGpuDeviceHistory> }>
+    >(
       `/api/records/load?uuid=${encodeURIComponent(id)}&hours=${hours}`,
       {},
       60_000,
     )
-    return (res.data.records ?? []).map(mapRecord).sort((a, b) => a.at - b.at)
+    const points = (res.data.records ?? []).map(mapRecord).sort((a, b) => a.at - b.at)
+    if (res.data.has_gpu_data && res.data.gpu_devices) mergeGpuHistory(points, res.data.gpu_devices)
+    return points
   },
 
   async loadPing(id, hours): Promise<PingData> {

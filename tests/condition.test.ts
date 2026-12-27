@@ -58,7 +58,8 @@ describe('cleanSnapshot', () => {
   })
 
   it('caps GPU utilisation at 100 without inventing a value when none is reported', () => {
-    expect(cleanSnapshot(snap({ gpu: 180 })).gpu).toBe(100)
-    expect(cleanSnapshot(snap()).gpu).toBeUndefined()
+    const s = cleanSnapshot(snap({ gpus: [{ name: 'A', utilization: 180 }, { name: 'B', utilization: -2 }] }))
+    expect(s.gpus).toEqual([{ name: 'A', utilization: 100 }, { name: 'B', utilization: 0 }])
+    expect(cleanSnapshot(snap()).gpus).toBeUndefined()
   })
 })

@@ -8,6 +8,7 @@ import type { HistoryPoint, NodeInfo, Snapshot } from '@/core/model'
 import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed, ratio, trafficUsed } from '@/core/format'
 import { regionName, stripFlag } from '@/core/region'
 import { summariseDay } from '@/core/summary'
+import { pingColor } from '@/core/ping'
 import { NodeCharts } from '@/components/Charts'
 import { HourGrid } from '@/components/HourGrid'
 import { levelFor, ReadingBar } from '@/components/meters'
@@ -171,7 +172,19 @@ export function NodePage({ id }: { id: string }) {
   const cpuPct = snap?.cpu ?? 0
   const memPct = snap ? ratio(snap.memUsed, memTotal) : 0
   const diskPct = snap ? ratio(snap.diskUsed, diskTotal) : 0
-  const gpuText = [node.gpuName, snap?.gpu !== undefined ? `${formatPercent(snap.gpu)}%` : ''].filter(Boolean).join(' · ')
+  const gpuText = snap?.gpus?.length ? (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      {snap.gpus.map((g, i) => (
+        <span key={i} className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: pingColor(i) }} />
+          <span className="min-w-0 truncate">{g.name || `${t('metric.gpu')} ${i + 1}`}</span>
+          <span className="num text-muted">{formatPercent(g.utilization)}%</span>
+        </span>
+      ))}
+    </span>
+  ) : (
+    node.gpuName || ''
+  )
 
   return (
     <div className="wrap pt-8 md:pt-12">
