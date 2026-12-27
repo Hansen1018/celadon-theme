@@ -16,7 +16,7 @@ import {
 import { adapter, getLive, useStore } from '@/app/store'
 import type { HistoryPoint, NodeInfo, PingData, Snapshot } from '@/core/model'
 import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed } from '@/core/format'
-import { buildPingRows } from '@/core/ping'
+import { buildPingRows, cutPingPeaks } from '@/core/ping'
 import { OnlineHistory } from './OnlineHistory'
 
 type Tab = 'load' | 'ping' | 'online'
@@ -181,11 +181,18 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
   const { t } = useTranslation()
   const fmt = useTimeFormats(hours)
   const [hidden, setHidden] = useState<Set<number>>(new Set())
+  const [peakCut, setPeakCut] = useState(false)
 
-  const rows = useMemo(() => buildPingRows(data.points), [data.points])
+  const baseRows = useMemo(() => buildPingRows(data.points), [data.points])
+  const rows = useMemo(() => (peakCut ? cutPingPeaks(baseRows) : baseRows), [baseRows, peakCut])
 
   return (
     <Card size="small" styles={{ body: { padding: 16 } }}>
+      <div className="-mt-1 mb-2 flex items-center justify-end">
+        <Button size="small" aria-pressed={peakCut} type={peakCut ? 'primary' : 'default'} onClick={() => setPeakCut((v) => !v)}>
+          {t('node.peakCut')}
+        </Button>
+      </div>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--line)" vertical={false} strokeDasharray="2 4" />

@@ -20,3 +20,28 @@ export function buildPingRows(points: readonly PingPoint[]): PingChartRow[] {
   }
   return [...rows.values()].sort((a, b) => a.t - b.t)
 }
+
+/**
+ * Peak cut: clamp each task's outliers at its own 95th percentile. The spikes that
+ * stretch the Y axis are cut without hiding the shape of the rest of the line.
+ */
+export function cutPingPeaks(rows: readonly PingChartRow[]): PingChartRow[] {
+  const out = rows.map((row) => ({ ...row }))
+  const keys = new Set<string>()
+  for (const row of out) {
+    for (const key of Object.keys(row)) if (key !== 't') keys.add(key)
+  }
+  for (const key of keys) {
+    const values = out
+      .map((row) => row[key])
+      .filter((v): v is number => typeof v === 'number' && v > 0)
+      .sort((a, b) => a - b)
+    if (values.length < 4) continue
+    const cap = values[Math.floor((values.length - 1) * 0.95)]
+    for (const row of out) {
+      const v = row[key]
+      if (typeof v === 'number' && v > cap) row[key] = cap
+    }
+  }
+  return out
+}

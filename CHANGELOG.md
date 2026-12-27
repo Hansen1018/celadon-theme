@@ -11,6 +11,8 @@
 - **Latency chart.** Nezha's time-sorted ping points are pivoted into one row per timestamp
   before `<LineChart>` draws them, so every target gets a continuous line again instead of
   one-point fragments that render nothing.
+- **Peak cut.** The Latency tab has a Peak cut (`消峰`) button that clamps each target's
+  spikes at its own 95th percentile so the line stays readable.
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.

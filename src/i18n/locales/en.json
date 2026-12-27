@@ -170,6 +170,7 @@
     "avg": "Avg",
     "min": "Min",
     "max": "Max",
+    "peakCut": "Peak cut",
     "refresh": "Refresh"
   },
   "auth": {
