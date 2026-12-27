@@ -671,20 +671,3 @@
   cursor: pointer;
 }
 
-/* Ant Design tabs: the reference point in the node page is a small pill row, not a bar. */
-.node-tabs .ant-tabs-nav {
-  margin-bottom: 8px;
-}
-.node-tabs .ant-tabs-tab {
-  padding: 4px 14px;
-  border-radius: 999px;
-}
-.node-tabs .ant-tabs-tab-active {
-  background: var(--ink);
-}
-.node-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: var(--paper) !important;
-}
-.node-tabs .ant-tabs-ink-bar {
-  display: none;
-}

@@ -5,6 +5,9 @@
 - **Deep blue-grey dark palette.** The near-black dark canvas (`#111412`) is replaced by a
   deep blue-grey slate: `--paper #1c2430`, `--surface #243040`, `--wash #2c394a`, with
   matching text and border tokens. Contrast: ink on paper 13.9:1, muted on paper 7.4:1.
+- **Chart switcher.** The Load / Latency / Online tabs now sit in the Charts heading row as a
+  `Segmented` control, beside the time-range switch, instead of in a tab bar that squeezed
+  the labels on narrow screens.
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.

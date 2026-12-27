@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, Checkbox, Empty, Segmented, Skeleton, Tabs } from 'antd'
+import { Button, Card, Checkbox, Empty, Segmented, Skeleton } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import {
   Area,
@@ -316,29 +316,29 @@ export function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) 
 
   return (
     <section className="mt-16">
-      <h2 className="text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
-      <Tabs
-        className="node-tabs mt-2"
-        activeKey={tab}
-        onChange={(k) => {
-          setTab(k as Tab)
-          setError(false)
-        }}
-        items={tabs.map((k) => ({
-          key: k,
-          label: t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline'),
-        }))}
-        tabBarExtraContent={
-          <div className="flex flex-wrap items-center gap-2">
-            {activeRanges.length > 1 && (
-              <Segmented value={activeRange} onChange={(v) => onChangeRange(Number(v))} options={activeRanges.map((h) => ({ label: rangeLabel(h), value: h }))} />
-            )}
-            {((tab === 'load' && range > 0) || tab === 'ping') && (
-              <Button icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)} />
-            )}
-          </div>
-        }
-      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h2 className="mr-auto text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
+        {tabs.length > 1 && (
+          <Segmented
+            aria-label={t('node.charts')}
+            value={tab}
+            onChange={(k) => {
+              setTab(k as Tab)
+              setError(false)
+            }}
+            options={tabs.map((k) => ({
+              label: t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline'),
+              value: k,
+            }))}
+          />
+        )}
+        {activeRanges.length > 1 && (
+          <Segmented value={activeRange} onChange={(v) => onChangeRange(Number(v))} options={activeRanges.map((h) => ({ label: rangeLabel(h), value: h }))} />
+        )}
+        {((tab === 'load' && range > 0) || tab === 'ping') && (
+          <Button icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)} />
+        )}
+      </div>
 
       {tab === 'load' && range === 0 && !adapter.capabilities.history && <p className="mt-3 text-[13px] text-muted">{t('node.liveOnly')}</p>}
 
