@@ -71,7 +71,8 @@ Management: the Nezha build under `dist/` with a non-empty `dist/index.html`.
 | `defaultLanguage` | `auto` | `auto`, `en`, `zh-CN`, `zh-TW` or `ja` |
 | `siteTitle` | *(empty)* | Overrides the site name |
 | `showOverview` | `true` | Overview band on the home page |
-| `showCost` | `true` | Monthly cost, summed per currency and normalised to 30 days |
+| `showCost` | `true` | Monthly cost, normalised to 30 days: USD in English, CNY in Chinese |
+| `usdCnyRate` | `7.2` | CNY per USD, used for the Chinese monthly-cost total |
 | `showGroups` | `true` | Offer the group picker |
 | `defaultGrouped` | `false` | Default state of the visitor's "Show by group" button |
 | `showRegions` | `true` | Region filter |

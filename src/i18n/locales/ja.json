@@ -33,6 +33,7 @@
     "attention": "要注意",
     "allClear": "上限に近いものなし",
     "costNodes_other": "有料ノード {{count}} 台",
+    "costRate": "為替レート 1 USD = ¥{{rate}}",
     "regions_other": "{{count}} 地域"
   },
   "toolbar": {

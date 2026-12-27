@@ -13,7 +13,8 @@ import { adapter, useStore, useVisibleNodes } from '@/app/store'
 import { setDensity, setGrouping, setView, useDensity, useGrouping, useView } from '@/app/prefs'
 import type { View } from '@/core/settings'
 import type { NodeInfo, Snapshot } from '@/core/model'
-import { formatMoney, formatPercent, monthlyCost, ratio, splitBytes, splitSpeed } from '@/core/format'
+import { formatMoney, formatNumber, formatPercent, monthlyCost, ratio, splitBytes, splitSpeed } from '@/core/format'
+import { costCurrency, totalMonthlyCost } from '@/core/cost'
 import { regionName, stripFlag } from '@/core/region'
 import { groupCounts, parseFilterQuery, sectionize, serializeFilterQuery, type Filter } from '@/core/filter'
 import { levelFor, type Level } from '@/components/meters'
@@ -152,6 +153,7 @@ export function HomePage() {
   const connection = useStore((s) => s.connection)
   const settings = useStore((s) => s.settings)
   const description = useStore((s) => s.site?.description)
+  const costTarget = costCurrency(i18n.language)
   const view = useView(settings.defaultView)
   const density = useDensity(settings.defaultDensity)
   const grouping = useGrouping(settings.defaultGrouped ? 'grouped' : 'flat')
@@ -182,7 +184,7 @@ export function HomePage() {
     let trafficDown = 0
     let attention = 0
     let worst: { name: string; metric: 'cpu' | 'memory' | 'disk'; pct: number; level: Level } | null = null
-    const costs = new Map<string, [number, number]>()
+    const costs: { amount: number; currency: string }[] = []
     for (const n of nodes) {
       const s = snapshots[n.id]
       if (s?.online) {
@@ -209,12 +211,9 @@ export function HomePage() {
         trafficDown += s.totalDown
       }
       const m = monthlyCost(n.price, n.billingCycle)
-      if (m > 0) {
-        const [sum, count] = costs.get(n.currency) ?? [0, 0]
-        costs.set(n.currency, [sum + m, count + 1])
-      }
+      if (m > 0) costs.push({ amount: m, currency: n.currency })
     }
-    const lead = [...costs.entries()].sort((a, b) => b[1][1] - a[1][1])[0]
+    const costTotal = totalMonthlyCost(costs, costTarget, settings.usdCnyRate)
     return {
       up,
       down,
@@ -224,10 +223,10 @@ export function HomePage() {
       attention,
       worst,
       regions: new Set(nodes.map((n) => n.region).filter(Boolean)).size,
-      cost: lead ? formatMoney(lead[1][0], lead[0]) : '',
-      paid: [...costs.values()].reduce((n2, [, c]) => n2 + c, 0),
+      cost: costTotal > 0 ? formatMoney(costTotal, costTarget === 'CNY' ? '¥' : '$') : '',
+      paid: costs.length,
     }
-  }, [nodes, snapshots])
+  }, [nodes, snapshots, costTarget, settings.usdCnyRate])
 
   const visible = useMemo(
     () => (settings.showOffline ? nodes : nodes.filter((n) => snapshots[n.id]?.online || (!fed && !snapshots[n.id]))),
@@ -353,7 +352,11 @@ export function HomePage() {
               <Metric
                 label={t('overview.cost')}
                 value={`${totals.cost}${t('unit.perMonth')}`}
-                sub={t('overview.costNodes', { count: totals.paid })}
+                sub={
+                  costTarget === 'CNY'
+                    ? `${t('overview.costNodes', { count: totals.paid })} · ${t('overview.costRate', { rate: formatNumber(settings.usdCnyRate) })}`
+                    : t('overview.costNodes', { count: totals.paid })
+                }
               />
             )}
           </div>

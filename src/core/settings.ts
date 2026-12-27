@@ -1,3 +1,5 @@
+import { DEFAULT_USD_CNY_RATE } from './cost'
+
 export type Appearance = 'system' | 'light' | 'dark'
 /**
  * The two shapes the home page can take. They show the same readings through the same
@@ -23,6 +25,8 @@ export interface ThemeSettings {
   siteTitle: string
   showOverview: boolean
   showCost: boolean
+  /** CNY per USD, used to convert the Chinese monthly-cost total. */
+  usdCnyRate: number
   showRegions: boolean
   /** Offer the group filter on the home page (false hides the control and never sections by group) */
   showGroups: boolean
@@ -43,6 +47,7 @@ export const DEFAULT_SETTINGS: ThemeSettings = {
   siteTitle: '',
   showOverview: true,
   showCost: true,
+  usdCnyRate: DEFAULT_USD_CNY_RATE,
   showRegions: true,
   showGroups: true,
   defaultGrouped: false,
@@ -64,6 +69,11 @@ const bool = (v: unknown, fallback: boolean) => {
 }
 
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback)
+
+const positive = (v: unknown, fallback: number) => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN
+  return Number.isFinite(n) && n > 0 ? n : fallback
+}
 
 function list(v: unknown): string[] {
   if (Array.isArray(v)) return v.map(String).filter(Boolean)
@@ -89,6 +99,7 @@ export function normalizeSettings(raw: unknown): ThemeSettings {
     siteTitle: str(r.siteTitle, d.siteTitle).trim(),
     showOverview: bool(r.showOverview, d.showOverview),
     showCost: bool(r.showCost, d.showCost),
+    usdCnyRate: positive(r.usdCnyRate, d.usdCnyRate),
     showRegions: bool(r.showRegions, d.showRegions),
     showGroups: bool(r.showGroups, d.showGroups),
     defaultGrouped: bool(r.defaultGrouped, d.defaultGrouped),

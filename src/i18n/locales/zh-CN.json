@@ -33,6 +33,7 @@
     "attention": "需要注意",
     "allClear": "均未接近上限",
     "costNodes_other": "共 {{count}} 台付费节点",
+    "costRate": "汇率 1 USD = ¥{{rate}}",
     "regions_other": "{{count}} 个地区"
   },
   "toolbar": {

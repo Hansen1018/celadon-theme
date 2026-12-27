@@ -83,6 +83,7 @@ See [docs/components.md](docs/components.md) for what maps to what.
 
 ## Privacy and performance
 
-- No third-party requests. Inter is bundled; there is no analytics or exchange-rate lookup.
+- No third-party requests. Inter is bundled; there is no analytics or live exchange-rate lookup
+  (fixed reference rates for the monthly-cost total are built in).
 - Asset names are content-hashed, so CDNs can cache `assets/` for a long time.
 - Komari polling pauses while the tab is hidden (Nezha pushes frames from the server); WebSockets reconnect with capped backoff.

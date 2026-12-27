@@ -37,6 +37,7 @@
     "allClear": "Nothing near a limit",
     "costNodes_one": "across {{count}} paid node",
     "costNodes_other": "across {{count}} paid nodes",
+    "costRate": "at 1 USD = ¥{{rate}}",
     "regions_one": "{{count}} region",
     "regions_other": "{{count}} regions"
   },

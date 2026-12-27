@@ -68,7 +68,8 @@ Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
 | `defaultLanguage` | `auto` | `auto`、`en`、`zh-CN`、`zh-TW` 或 `ja` |
 | `siteTitle` | *空* | 覆盖站点名称 |
 | `showOverview` | `true` | 首页总览带 |
-| `showCost` | `true` | 按月成本汇总（按币种，折算 30 天） |
+| `showCost` | `true` | 按月成本汇总，折算 30 天：英文为美元、中文为人民币 |
+| `usdCnyRate` | `7.2` | 美元兑人民币汇率，用于中文界面月度成本合计 |
 | `showGroups` | `true` | 显示分组选择 |
 | `defaultGrouped` | `false` | “按分组展示”按钮的默认状态 |
 | `showRegions` | `true` | 地区筛选 |

@@ -67,7 +67,14 @@
         "name": "Show monthly cost · 显示月度成本",
         "type": "switch",
         "default": true,
-        "help": "Sums node prices per currency, normalised to 30 days. No exchange-rate lookups. 按币种合计并折算为 30 天，不请求任何汇率接口。"
+        "help": "Sums all paid node prices over 30 days: USD in English, CNY in Chinese. 按月折算全部付费节点价格：英文为美元，中文为人民币。"
+      },
+      {
+        "key": "usdCnyRate",
+        "name": "USD → CNY exchange rate · 美元兑人民币汇率",
+        "type": "number",
+        "default": 7.2,
+        "help": "CNY per USD, used for the Chinese monthly-cost total. 1 美元折算的人民币，用于中文界面月度成本合计。"
       },
       {
         "key": "showGroups",
