@@ -33,26 +33,27 @@
 }
 
 :root[data-theme='dark'] {
-  --paper: #111412;
-  --surface: #161a17;
-  --ink: #f4f6f3;
-  --muted: #a6b0a8;
-  --faint: #5f6962;
-  --line: #2b322d;
-  --line-strong: #3c453e;
-  --wash: #1b221d;
-  --sage: #728c7b;
-  --sage-text: #b8c8be;
-  --good: #7FB894;
-  --warn: #e0a54a;
-  --warn-fill: #E0A54A;
-  --danger: #f2837a;
-  --overlay: rgb(0 0 0 / 0.6);
-  --shadow-pop: 0 24px 64px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
-  --chart-1: #f4f6f3;
-  --chart-2: #9fbba8;
-  --chart-3: #d9b36f;
-  --chart-4: #aab0dc;
+  /* Deep celadon glaze — a green-grey canvas instead of black. */
+  --paper: #1b2523;
+  --surface: #23302c;
+  --ink: #edf4f0;
+  --muted: #a6b7ab;
+  --faint: #6f8178;
+  --line: #35463f;
+  --line-strong: #4a5f55;
+  --wash: #2a3833;
+  --sage: #6d8c7a;
+  --sage-text: #b9d0c2;
+  --good: #7ec398;
+  --warn: #e3af5c;
+  --warn-fill: #e3af5c;
+  --danger: #f18b82;
+  --overlay: rgb(6 14 11 / 0.62);
+  --shadow-pop: 0 24px 64px -12px rgb(4 12 9 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --chart-1: #edf4f0;
+  --chart-2: #9dbfa9;
+  --chart-3: #d6b26b;
+  --chart-4: #a9b3da;
   color-scheme: dark;
 }
 
@@ -112,7 +113,7 @@
   }
   ::selection {
     background: var(--sage);
-    color: #111412;
+    color: #13201b;
   }
   :focus-visible {
     outline: 2px solid var(--ink);

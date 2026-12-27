@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Deep celadon dark palette.** The near-black dark canvas (`#111412`) is replaced by a
+  deep celadon glaze: `--paper #1b2523`, `--surface #23302c`, `--wash #2a3833`, with
+  matching text and border tokens. Contrast: ink on paper 14.1:1, muted on paper 7.5:1.
+
 ## 0.1.0 — 2026-12-27
 
 First release of Celadon: the zool-theme layout and data model rebuilt on a mature
