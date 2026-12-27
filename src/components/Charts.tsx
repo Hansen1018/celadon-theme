@@ -16,6 +16,7 @@ import {
 import { adapter, getLive, useStore } from '@/app/store'
 import type { HistoryPoint, NodeInfo, PingData, Snapshot } from '@/core/model'
 import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed } from '@/core/format'
+import { buildPingRows } from '@/core/ping'
 import { OnlineHistory } from './OnlineHistory'
 
 type Tab = 'load' | 'ping' | 'online'
@@ -181,14 +182,7 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
   const fmt = useTimeFormats(hours)
   const [hidden, setHidden] = useState<Set<number>>(new Set())
 
-  const rows = useMemo(
-    () =>
-      data.points.map((p) => ({
-        t: p.at,
-        [String(p.task)]: p.value >= 0 ? p.value : null,
-      })),
-    [data.points],
-  )
+  const rows = useMemo(() => buildPingRows(data.points), [data.points])
 
   return (
     <Card size="small" styles={{ body: { padding: 16 } }}>

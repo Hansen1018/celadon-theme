@@ -8,6 +8,9 @@
 - **Chart switcher.** The Load / Latency / Online tabs now sit in the Charts heading row as a
   `Segmented` control, beside the time-range switch, instead of in a tab bar that squeezed
   the labels on narrow screens.
+- **Latency chart.** Nezha's time-sorted ping points are pivoted into one row per timestamp
+  before `<LineChart>` draws them, so every target gets a continuous line again instead of
+  one-point fragments that render nothing.
 - **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
   archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
   v2.6+ requires. The Komari and Nezha install zips are unchanged.
