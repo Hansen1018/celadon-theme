@@ -45,10 +45,6 @@ export function Footer() {
               ),
             }}
           />
-          <span className="mx-2 text-faint">·</span>
-          <a className="underline-offset-4 hover:text-ink hover:underline" href="https://github.com/foru17/zool-theme" target="_blank" rel="noreferrer">
-            zool-theme
-          </a>
         </p>
       </div>
     </footer>
