@@ -23,13 +23,13 @@ const PALETTE = {
     accent: '#53695a',
   },
   dark: {
-    paper: '#1b2523',
-    surface: '#23302c',
-    ink: '#edf4f0',
-    muted: '#a6b7ab',
-    line: '#35463f',
-    wash: '#2a3833',
-    accent: '#b9d0c2',
+    paper: '#1c2430',
+    surface: '#243040',
+    ink: '#edf2f8',
+    muted: '#a6b4c5',
+    line: '#36465a',
+    wash: '#2c394a',
+    accent: '#b6cbe2',
   },
 } as const
 

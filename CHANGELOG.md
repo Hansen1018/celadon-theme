@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- **Deep celadon dark palette.** The near-black dark canvas (`#111412`) is replaced by a
-  deep celadon glaze: `--paper #1b2523`, `--surface #23302c`, `--wash #2a3833`, with
-  matching text and border tokens. Contrast: ink on paper 14.1:1, muted on paper 7.5:1.
+- **Deep blue-grey dark palette.** The near-black dark canvas (`#111412`) is replaced by a
+  deep blue-grey slate: `--paper #1c2430`, `--surface #243040`, `--wash #2c394a`, with
+  matching text and border tokens. Contrast: ink on paper 13.9:1, muted on paper 7.4:1.
 
 ## 0.1.0 — 2026-12-27
 
