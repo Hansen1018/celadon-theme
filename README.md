@@ -58,7 +58,8 @@ services:
 Then `docker compose up -d`. Options and rollback: [docs/install-nezha.md](docs/install-nezha.md).
 On Nezha settings live in `celadon-dist/config.js`; no rebuild is needed.
 
-Every release also attaches `dist.zip` with both raw builds (`dist/komari/` and `dist/nezha/`).
+Every release also attaches `dist.zip`, the frontend archive for Nezha v2.6+ Frontend
+Management: the Nezha build under `dist/` with a non-empty `dist/index.html`.
 
 ## Settings
 

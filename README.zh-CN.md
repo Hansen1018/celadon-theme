@@ -55,7 +55,8 @@ services:
 然后 `docker compose up -d`。详见 [docs/install-nezha.md](docs/install-nezha.md)。
 Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
 
-每个 Release 也会附带 `dist.zip`，内含原始构建目录（`dist/komari/` 和 `dist/nezha/`）。
+每个 Release 也会附带 `dist.zip`，供 Nezha v2.6+ 内置的「前端管理」使用：Nezha 构建
+位于 `dist/`，内含非空的 `dist/index.html`。
 
 ## 设置
 

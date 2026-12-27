@@ -5,8 +5,9 @@
 - **Deep blue-grey dark palette.** The near-black dark canvas (`#111412`) is replaced by a
   deep blue-grey slate: `--paper #1c2430`, `--surface #243040`, `--wash #2c394a`, with
   matching text and border tokens. Contrast: ink on paper 13.9:1, muted on paper 7.4:1.
-- **Release artifacts.** Releases also attach `dist.zip` — both raw builds under
-  `dist/komari/` and `dist/nezha/` — next to the Komari and Nezha install zips.
+- **Release artifacts.** Releases also attach `dist.zip`, the Nezha Frontend Management
+  archive: the Nezha build under `dist/` with a non-empty `dist/index.html`, as Nezha
+  v2.6+ requires. The Komari and Nezha install zips are unchanged.
 
 ## 0.1.0 — 2026-12-27
 

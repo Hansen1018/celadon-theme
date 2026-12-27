@@ -12,6 +12,14 @@ frontend without rebuilding Nezha, and the admin panel keeps accepting the templ
 
 Nezha only serves the frontend for `/` and `/server/:id`, which is exactly what the theme uses.
 
+## Nezha v2.6+ Frontend Management
+
+Administrators on Nezha v2.6 or newer can install the user frontend from the dashboard itself:
+**设置 → 前端管理 → 用户前端**, enter `https://github.com/Hansen1018/celadon-theme`, read the
+releases, install a version and activate it. This uses the release's `dist.zip` asset: all of
+its entries are under `dist/` and `dist/index.html` is non-empty. The same archive works for
+a manual install — unzip it and use its `dist/` directory as the template directory.
+
 ## Docker Compose
 
 1. Download `celadon-nezha-v0.1.1.zip` and unzip it next to your `docker-compose.yaml`. You get a `celadon-dist/` folder; `celadon-dist` remains the directory name for Celadon.
