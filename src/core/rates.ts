@@ -80,7 +80,10 @@ export async function loadDailyRates(url = DEFAULT_COST_RATE_API_URL, now = Date
       saveRateCache({ at: now, rates })
       return rates
     } catch {
-      return cached?.rates ?? FALLBACK_RATES
+      const rates = cached?.rates ?? FALLBACK_RATES
+      // Remember the attempt too, so a failing endpoint is still tried only once a day.
+      saveRateCache({ at: now, rates })
+      return rates
     } finally {
       pending = null
     }
