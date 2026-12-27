@@ -5,7 +5,7 @@ import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons'
 import { adapter, getLive, useStore, useVisibleNodes } from '@/app/store'
 import { Link, navigate } from '@/app/router'
 import type { HistoryPoint, NodeInfo, Snapshot } from '@/core/model'
-import { formatBytes, formatClock, formatNumber, formatSpeed, ratio, trafficUsed } from '@/core/format'
+import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed, ratio, trafficUsed } from '@/core/format'
 import { regionName, stripFlag } from '@/core/region'
 import { summariseDay } from '@/core/summary'
 import { NodeCharts } from '@/components/Charts'
@@ -135,6 +135,7 @@ export function NodePage({ id }: { id: string }) {
   const day = useDaySummary(nodeId, snap)
   const week = useWeekHistory(nodeId)
   const liveTick = useStore((s) => s.liveVersion)
+  const showGpu = useStore((s) => s.settings.showGpu)
 
   const liveNet = useMemo(() => {
     const points = getLive(nodeId)
@@ -171,6 +172,7 @@ export function NodePage({ id }: { id: string }) {
   const cpuPct = snap?.cpu ?? 0
   const memPct = snap ? ratio(snap.memUsed, memTotal) : 0
   const diskPct = snap ? ratio(snap.diskUsed, diskTotal) : 0
+  const gpuText = [node.gpuName, snap?.gpu !== undefined ? `${formatPercent(snap.gpu)}%` : ''].filter(Boolean).join(' · ')
 
   return (
     <div className="wrap pt-8 md:pt-12">
@@ -260,8 +262,8 @@ export function NodePage({ id }: { id: string }) {
             [t('node.os'), node.os],
             [t('node.arch'), node.arch],
             [t('node.cpu'), node.cpuName + (node.cpuCores ? ` × ${node.cpuCores}` : '')],
+            ...(showGpu ? ([[t('node.gpu'), gpuText]] as [string, ReactNode][]) : []),
             [t('node.virtualization'), node.virtualization],
-            [t('node.gpu'), node.gpuName],
             [t('node.kernel'), node.kernel],
           ]}
         />

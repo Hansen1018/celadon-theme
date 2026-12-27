@@ -71,6 +71,7 @@
   },
   "metric": {
     "cpu": "CPU",
+    "gpu": "GPU",
     "memory": "記憶體",
     "disk": "磁碟",
     "swap": "Swap",

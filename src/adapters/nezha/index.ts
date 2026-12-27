@@ -42,6 +42,10 @@ export interface NezhaServer {
   // Fields are `omitempty` on the wire: a zero value is simply missing.
   state?: {
     cpu?: number
+    /** Per-GPU utilisation percentages (legacy array, one per card). */
+    gpu?: number[]
+    /** Per-card details added alongside `gpu` (Nezha v2). */
+    gpus?: { utilization?: number; memory_used?: number; memory_total?: number }[]
     mem_used?: number
     swap_used?: number
     disk_used?: number
@@ -240,10 +244,13 @@ export function mapState(s: NezhaServer, now: number): Snapshot {
   // a large negative number and printed as "last seen 739,874 days ago". Treat it as never seen.
   const parsed = s.last_active ? Date.parse(s.last_active) : NaN
   const last = parsed > 0 ? parsed : 0
+  const gpuValues = st.gpus?.length ? st.gpus.map((g) => g.utilization ?? 0) : (st.gpu ?? [])
+  const gpu = gpuValues.length ? gpuValues.reduce((sum, v) => sum + v, 0) / gpuValues.length : undefined
   return {
     online: last > 0 && now - last < OFFLINE_AFTER_MS,
     at: last || (s.last_active ? 0 : now),
     cpu: st.cpu ?? 0,
+    gpu,
     memUsed: st.mem_used ?? 0,
     memTotal: h.mem_total ?? 0,
     swapUsed: st.swap_used ?? 0,

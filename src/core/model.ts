@@ -74,6 +74,8 @@ export interface Snapshot {
   /** Epoch ms of the report. */
   at: number
   cpu: number
+  /** Average GPU utilisation, 0–100. Undefined when the node reports no GPU data. */
+  gpu?: number
   memUsed: number
   memTotal: number
   swapUsed: number
@@ -102,6 +104,8 @@ export interface HistoryPoint {
    *  clock, so this is kept separately to deduplicate repeated reports. */
   reportedAt?: number
   cpu: number
+  /** Average GPU utilisation, 0–100. Absent when the backend has no GPU data. */
+  gpu?: number
   memUsed: number
   swapUsed: number
   diskUsed: number

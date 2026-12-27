@@ -61,6 +61,8 @@ export interface KomariNode {
 /** Shape used by /api/recent and the /api/clients socket. */
 export interface KomariReport {
   cpu?: { usage?: number }
+  /** v2 report adds a GPU block; absent when the agent sends no GPU data. */
+  gpu?: KomariGpuReport
   ram?: { total?: number; used?: number }
   swap?: { total?: number; used?: number }
   load?: { load1?: number; load5?: number; load15?: number }
@@ -72,6 +74,12 @@ export interface KomariReport {
   updated_at?: string
 }
 
+export interface KomariGpuReport {
+  count?: number
+  average_usage?: number
+  detailed_info?: { name?: string; memory_total?: number; memory_used?: number; utilization?: number; temperature?: number }[]
+}
+
 export interface KomariClientsFrame {
   status?: string
   data?: { online?: string[]; data?: Record<string, KomariReport> }
@@ -80,6 +88,7 @@ export interface KomariClientsFrame {
 export interface KomariRecord {
   time: string
   cpu?: number
+  gpu?: number
   ram?: number
   swap?: number
   disk?: number
@@ -149,10 +158,15 @@ export function mapNode(n: KomariNode): NodeInfo {
 
 export function mapReport(r: KomariReport, online: boolean): Snapshot {
   const at = r.updated_at ? Date.parse(r.updated_at) : Date.now()
+  const gpuDetail = r.gpu?.detailed_info ?? []
+  const gpuUsage = r.gpu
+    ? (r.gpu.average_usage ?? (gpuDetail.length ? gpuDetail.reduce((sum, d) => sum + (d.utilization ?? 0), 0) / gpuDetail.length : 0))
+    : undefined
   return {
     online,
     at: Number.isFinite(at) ? at : Date.now(),
     cpu: r.cpu?.usage ?? 0,
+    gpu: gpuUsage,
     memUsed: r.ram?.used ?? 0,
     memTotal: r.ram?.total ?? 0,
     swapUsed: r.swap?.used ?? 0,
@@ -186,6 +200,7 @@ export function mapRecord(r: KomariRecord): HistoryPoint {
   return {
     at: Date.parse(r.time),
     cpu: r.cpu ?? 0,
+    gpu: r.gpu ?? 0,
     memUsed: r.ram ?? 0,
     swapUsed: r.swap ?? 0,
     diskUsed: r.disk ?? 0,

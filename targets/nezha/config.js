@@ -14,6 +14,7 @@ window.CeladonConfig = {
   // showGroups: true, // offer the group filter
   // defaultGrouped: false, // default state of the visitor’s “Show by group” button
   // showBilling: true, // price / expiry on node cards
+  // showGpu: false, // GPU name below the processor + GPU usage card beside the CPU chart
   // showOffline: true, // list offline nodes
   // hiddenNodes: [], // server ids to hide, e.g. ['12', '13']
   // hideAdminEntry: false, // hide the sign-in button for visitors

@@ -33,6 +33,8 @@ export interface ThemeSettings {
   /** When the visitor has picked no groups, section the home page by group instead of one flat list. */
   defaultGrouped: boolean
   showBilling: boolean
+  /** Show GPU details: the model below the processor and a usage card beside the CPU chart. */
+  showGpu: boolean
   showOffline: boolean
   hiddenNodes: string[]
   hideAdminEntry: boolean
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: ThemeSettings = {
   showGroups: true,
   defaultGrouped: false,
   showBilling: true,
+  showGpu: false,
   showOffline: true,
   hiddenNodes: [],
   hideAdminEntry: false,
@@ -99,6 +102,7 @@ export function normalizeSettings(raw: unknown): ThemeSettings {
     showGroups: bool(r.showGroups, d.showGroups),
     defaultGrouped: bool(r.defaultGrouped, d.defaultGrouped),
     showBilling: bool(r.showBilling, d.showBilling),
+    showGpu: bool(r.showGpu, d.showGpu),
     showOffline: bool(r.showOffline, d.showOffline),
     hiddenNodes: list(r.hiddenNodes),
     hideAdminEntry: bool(r.hideAdminEntry, d.hideAdminEntry),

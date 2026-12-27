@@ -56,4 +56,9 @@ describe('cleanSnapshot', () => {
     expect(s.diskUsed).toBe(0)
     expect(s.online).toBe(true)
   })
+
+  it('caps GPU utilisation at 100 without inventing a value when none is reported', () => {
+    expect(cleanSnapshot(snap({ gpu: 180 })).gpu).toBe(100)
+    expect(cleanSnapshot(snap()).gpu).toBeUndefined()
+  })
 })

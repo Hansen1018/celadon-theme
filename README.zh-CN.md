@@ -96,6 +96,7 @@ Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
 | `defaultGrouped` | `false` | “按分组展示”按钮的默认状态 |
 | `showRegions` | `true` | 地区筛选 |
 | `showBilling` | `true` | 卡片与台账显示价格和到期 |
+| `showGpu` | `false` | 在处理器下方显示显卡名称，并在负载的 CPU 卡片右侧显示 GPU 使用率图表（需 GPU 数据） |
 | `showOffline` | `true` | 列出离线节点 |
 | `hiddenNodes` | `[]` | 在首页、搜索和切换器中隐藏的节点 |
 | `hideAdminEntry` | `false` | 隐藏登录按钮 |

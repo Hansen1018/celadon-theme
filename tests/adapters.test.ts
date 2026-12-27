@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapClientsFrame, mapNode, mapRecord, type KomariClientsFrame, type KomariNode, type KomariRecord } from '../src/adapters/komari'
+import { mapClientsFrame, mapNode, mapRecord, mapReport, type KomariClientsFrame, type KomariNode, type KomariRecord } from '../src/adapters/komari'
 import { groupIndex, mapFrame, mapState, parsePublicNote, type NezhaFrame, type NezhaGroup } from '../src/adapters/nezha'
 import komariNodes from './fixtures/komari-nodes.json'
 import komariFrame from './fixtures/komari-clients-frame.json'
@@ -47,6 +47,13 @@ describe('komari adapter', () => {
     expect(p.netDown).toBe(r.net_in)
     expect(p.netUp).toBe(r.net_out)
     expect(p.at).toBe(Date.parse(r.time))
+  })
+
+  it('maps GPU average usage and leaves it undefined without a GPU block', () => {
+    expect(mapReport({ updated_at: '2026-09-15T16:19:00Z', gpu: { count: 2, average_usage: 42.5 } }, true).gpu).toBe(42.5)
+    expect(mapReport({ updated_at: '2026-09-15T16:19:00Z', gpu: { average_usage: 0, count: 1 } }, true).gpu).toBe(0)
+    expect(mapReport({ gpu: { detailed_info: [{ utilization: 20 }, { utilization: 60 }] } }, true).gpu).toBe(40)
+    expect(mapReport({}, true).gpu).toBeUndefined()
   })
 })
 
@@ -110,5 +117,22 @@ describe('nezha mapState last_active', () => {
     const s = mapState({ id: 1, name: 'x', last_active: '2026-09-16T07:59:50Z' } as never, now)
     expect(s.online).toBe(true)
     expect(s.at).toBe(Date.parse('2026-09-16T07:59:50Z'))
+  })
+})
+
+describe('nezha mapState GPU', () => {
+  const now = Date.parse('2026-09-16T08:00:00Z')
+  const state = (patch: Record<string, unknown>) =>
+    mapState({ id: 1, name: 'x', last_active: '2026-09-16T07:59:50Z', state: patch } as never, now).gpu
+
+  it('averages the legacy gpu array and the per-card gpus array', () => {
+    expect(state({ gpu: [30, 50] })).toBe(40)
+    expect(state({ gpus: [{ utilization: 10 }, { utilization: 20 }] })).toBe(15)
+    expect(state({ gpu: [0] })).toBe(0)
+  })
+
+  it('stays undefined when the server has no GPU data', () => {
+    expect(state({})).toBeUndefined()
+    expect(state({ gpu: [] })).toBeUndefined()
   })
 })

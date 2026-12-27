@@ -71,6 +71,12 @@ describe('settings', () => {
     expect(normalizeSettings({}).defaultGrouped).toBe(false)
   })
 
+  it('keeps GPU display off until the showGpu switch is checked', () => {
+    expect(DEFAULT_SETTINGS.showGpu).toBe(false)
+    expect(normalizeSettings({}).showGpu).toBe(false)
+    expect(normalizeSettings({ showGpu: true }).showGpu).toBe(true)
+  })
+
   it.each([
     [true, true],
     [false, false],

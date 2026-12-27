@@ -99,6 +99,7 @@ Management: the Nezha build under `dist/` with a non-empty `dist/index.html`.
 | `defaultGrouped` | `false` | Default state of the visitor's "Show by group" button |
 | `showRegions` | `true` | Region filter |
 | `showBilling` | `true` | Price and expiry on cards and ledger |
+| `showGpu` | `false` | GPU name below the processor and a GPU usage chart beside the CPU card (needs GPU data) |
 | `showOffline` | `true` | List offline nodes |
 | `hiddenNodes` | `[]` | Nodes hidden from the home page, search and node switcher |
 | `hideAdminEntry` | `false` | Hide the sign-in button |

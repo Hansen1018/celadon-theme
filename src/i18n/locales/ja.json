@@ -71,6 +71,7 @@
   },
   "metric": {
     "cpu": "CPU",
+    "gpu": "GPU",
     "memory": "メモリ",
     "disk": "ディスク",
     "swap": "スワップ",
