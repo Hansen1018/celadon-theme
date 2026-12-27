@@ -1,0 +1,105 @@
+# Celadon 青瓷
+
+**为 [Komari](https://github.com/komari-monitor/komari) 和 [Nezha](https://github.com/nezhahq/nezha)
+打造的平静状态页主题，基于 Ant Design 重新实现。**
+
+Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与信息结构：顶部总览带、
+节点台账、节点详情页以及实时和历史图表。不同之处在于 UI 层——按钮、表格、弹窗、标签页和
+统计数字都交给成熟的组件库，而不是手写。
+
+<p align="center">
+  <img src="docs/screenshots/home-light.png" alt="Celadon 首页，浅色" width="880" />
+</p>
+
+## 技术栈
+
+- **Ant Design 6**：Button、Select、Segmented、Tabs、Table、Modal、Descriptions、Statistic、
+  Progress、Dropdown、Tag、Skeleton、Empty 等
+- **Recharts 3**：所有折线图与面积图
+- React 19、TypeScript、Vite 8、Tailwind CSS v4（只做布局与设计令牌）
+- i18next：English、简体中文、繁體中文、日本語
+
+主题是一个 React 应用加每后端一个薄适配器：UI 只认识 `src/core/model.ts`，
+`src/adapters/{komari,nezha,demo}` 把各自的 API 映射成这个模型。
+
+## 功能
+
+- **一眼看全**：在线节点、带宽、流量、需要注意的节点和月度成本。
+- **两种首页视图**：Ant Design Table 台账适合多节点比对，卡片视图适合单节点浏览；支持分组、
+  地区筛选和排序，筛选条件会同步到 URL。
+- **节点详情**：CPU / 内存 / 磁盘 / 网络 / 负载、系统 / 网络 / 账单信息、7 天上报网格，以及
+  **负载 / 延迟 / 在线** 三个图表的 Charts 区。
+- **Nezha 在线历史**：在线率、在线/离线时长、最后活跃、每日在线时间线、在线/离线时段
+  （1 / 7 / 30 天）。
+- **四种语言**，浅色 / 深色 / 跟随系统。
+
+<p align="center">
+  <img src="docs/screenshots/node-charts-light.png" alt="节点图表" width="880" />
+</p>
+
+## 安装
+
+**Komari** — 管理后台 → 设置 → 主题 → 上传 `celadon-komari-v0.1.0.zip` → 选择 **Celadon**。
+详见 [docs/install-komari.md](docs/install-komari.md)。
+
+**Nezha** — 解压 `celadon-nezha-v0.1.0.zip`，把 `celadon-dist/` 挂载到 dashboard 使用的模板目录：
+
+```yaml
+services:
+  dashboard:
+    volumes:
+      - ./data:/dashboard/data
+      - ./celadon-dist:/dashboard/user-dist:ro
+```
+
+然后 `docker compose up -d`。详见 [docs/install-nezha.md](docs/install-nezha.md)。
+Nezha 的设置在 `celadon-dist/config.js`，无需重新构建。
+
+## 设置
+
+| 键 | 默认 | 说明 |
+| --- | --- | --- |
+| `defaultAppearance` | `system` | `system`、`light` 或 `dark` |
+| `defaultView` | `ledger` | `ledger` 或 `cards` |
+| `defaultDensity` | `comfortable` | 台账行高：`comfortable` 或 `compact` |
+| `defaultLanguage` | `auto` | `auto`、`en`、`zh-CN`、`zh-TW` 或 `ja` |
+| `siteTitle` | *空* | 覆盖站点名称 |
+| `showOverview` | `true` | 首页总览带 |
+| `showCost` | `true` | 按月成本汇总（按币种，折算 30 天） |
+| `showGroups` | `true` | 显示分组选择 |
+| `defaultGrouped` | `false` | “按分组展示”按钮的默认状态 |
+| `showRegions` | `true` | 地区筛选 |
+| `showBilling` | `true` | 卡片与台账显示价格和到期 |
+| `showOffline` | `true` | 列出离线节点 |
+| `hiddenNodes` | `[]` | 在首页、搜索和切换器中隐藏的节点 |
+| `hideAdminEntry` | `false` | 隐藏登录按钮 |
+| `footerNote` | *空* | 页脚一行文字 |
+
+## 开发
+
+Node.js 22+ 和 pnpm。
+
+```bash
+pnpm install
+pnpm dev:demo        # 合成数据，覆盖全部节点状态
+pnpm dev             # Komari：把 /api 代理到 CELADON_UPSTREAM
+pnpm dev:nezha       # Nezha：把 /api 代理到 CELADON_UPSTREAM
+pnpm check           # 类型、测试、i18n
+pnpm build && pnpm check:size && pnpm package
+```
+
+架构、数据流与新增后端：[docs/architecture.md](docs/architecture.md)；
+组件层：[docs/components.md](docs/components.md)。
+
+## 致谢
+
+布局与产品概念取自 [zool-theme](https://github.com/foru17/zool-theme)（MIT，
+[@luoleiorg](https://x.com/luoleiorg)）。Celadon 把手写 UI 层换成
+[Ant Design](https://ant.design)（MIT）、[Recharts](https://recharts.org)（MIT）与
+[Ant Design 图标](https://ant.design)（MIT）。字体 [Inter](https://rsms.me/inter/)（SIL OFL）；
+国旗 [flag-icons](https://github.com/lipis/flag-icons)（MIT）；系统图标
+[Simple Icons](https://simpleicons.org)（CC0）。
+
+## 许可
+
+[MIT](LICENSE)。

@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0 — 2026-12-27
+
+First release of Celadon: the zool-theme layout and data model rebuilt on a mature
+component library.
+
+- **Ant Design 6 component layer.** Buttons, selects, segmented controls, tabs, tables,
+  dialogs, descriptions, statistics and progress bars are Ant Design components; no
+  hand-drawn UI remains. The light/dark palettes are wired through one `ConfigProvider`.
+- **Recharts 3 charts.** Load, latency and online-history charts use a maintained chart
+  library instead of bespoke SVG.
+- **Same information architecture as zool-theme.** Fleet overview band, ledger and card
+  views, filters/sort in the URL, node pages, system/network/billing details, 7-day
+  reporting grid, and the Load / Latency / Online chart tabs.
+- **Nezha online history** from `GET /api/v1/server/{id}/online-history`.
+- Four languages (en, zh-CN, zh-TW, ja), light / dark / system appearance, settings from
+  the Komari manifest or `celadon-dist/config.js`.
+- `pnpm check` (types, 232 tests, i18n), `pnpm build` and `pnpm check:size` (600 KB gzip
+  gate) pass.
+
+## Credits
+
+Based on [zool-theme](https://github.com/foru17/zool-theme) (MIT) by @luoleiorg.

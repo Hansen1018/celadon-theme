@@ -1,0 +1,370 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, Card, Checkbox, Empty, Segmented, Skeleton, Tabs } from 'antd'
+import { ReloadOutlined } from '@ant-design/icons'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip as ChartTooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { adapter, getLive, useStore } from '@/app/store'
+import type { HistoryPoint, NodeInfo, PingData, Snapshot } from '@/core/model'
+import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed } from '@/core/format'
+import { OnlineHistory } from './OnlineHistory'
+
+type Tab = 'load' | 'ping' | 'online'
+
+const PING_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)']
+
+function useTimeFormats(hours: number) {
+  const { i18n } = useTranslation()
+  const long = hours >= 24
+  return {
+    axis: (t: number) =>
+      hours >= 168
+        ? new Date(t).toLocaleDateString(i18n.language, { month: 'numeric', day: 'numeric' })
+        : formatClock(t, false, i18n.language),
+    tooltip: (t: number) =>
+      new Date(t).toLocaleString(i18n.language, {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(long ? { month: 'numeric', day: 'numeric' } : { second: '2-digit' }),
+      }),
+  }
+}
+
+interface Series {
+  key: string
+  label: string
+  color: string
+  pick: (p: HistoryPoint) => number
+}
+
+function chartRows(points: HistoryPoint[], series: Series[]) {
+  return points.map((p) => {
+    const row: Record<string, number> = { t: p.at }
+    for (const s of series) row[s.key] = s.pick(p)
+    return row
+  })
+}
+
+function HistoryChart({
+  points,
+  series,
+  hours,
+  format,
+  yMax,
+}: {
+  points: HistoryPoint[]
+  series: Series[]
+  hours: number
+  format: (v: number) => string
+  yMax?: number
+}) {
+  const fmt = useTimeFormats(hours)
+  const rows = chartRows(points, series)
+  return (
+    <ResponsiveContainer width="100%" height={170}>
+      <AreaChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+        <CartesianGrid stroke="var(--line)" vertical={false} strokeDasharray="2 4" />
+        <XAxis
+          dataKey="t"
+          tickFormatter={(v: number) => fmt.axis(v)}
+          tick={{ fontSize: 10, fill: 'var(--muted)' }}
+          tickLine={false}
+          axisLine={{ stroke: 'var(--line)' }}
+          minTickGap={30}
+        />
+        <YAxis
+          width={54}
+          tickFormatter={(v: number) => format(v)}
+          tick={{ fontSize: 10, fill: 'var(--muted)' }}
+          tickLine={false}
+          axisLine={false}
+          domain={[0, yMax ?? 'auto']}
+        />
+        <ChartTooltip
+          labelFormatter={(label: unknown) => fmt.tooltip(Number(label))}
+          formatter={(value: unknown) => format(Number(value))}
+          contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: 'var(--line)', background: 'var(--surface)' }}
+        />
+        {series.map((s) => (
+          <Area
+            key={s.key}
+            dataKey={s.key}
+            name={s.label}
+            type="monotone"
+            stroke={s.color}
+            fill={s.color}
+            fillOpacity={0.12}
+            strokeWidth={1.5}
+            dot={false}
+            isAnimationActive={false}
+          />
+        ))}
+      </AreaChart>
+    </ResponsiveContainer>
+  )
+}
+
+function ChartCard({ title, value, children }: { title: string; value?: string; children: ReactNode }) {
+  return (
+    <Card size="small" className="chart-card" styles={{ body: { padding: 16 } }}>
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h3 className="text-[13px] text-muted">{title}</h3>
+        {value && <p className="num truncate text-[13px]">{value}</p>}
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: HistoryPoint[]; hours: number; snap?: Snapshot }) {
+  const { t } = useTranslation()
+  const memTotal = snap?.memTotal || node.memTotal
+  const diskTotal = snap?.diskTotal || node.diskTotal
+  const last = points[points.length - 1]
+  const s = (key: string, label: string, color: string, pick: (p: HistoryPoint) => number): Series => ({ key, label, color, pick })
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ChartCard title={t('metric.cpu')} value={last ? `${formatPercent(last.cpu)}%` : undefined}>
+        <HistoryChart points={points} hours={hours} yMax={100} format={(v) => `${formatNumber(v, 0)}%`} series={[s('cpu', t('metric.cpu'), 'var(--chart-1)', (p) => p.cpu)]} />
+      </ChartCard>
+      <ChartCard title={t('metric.memory')} value={last ? `${formatBytes(last.memUsed)} / ${formatBytes(memTotal)}` : undefined}>
+        <HistoryChart
+          points={points}
+          hours={hours}
+          yMax={memTotal || undefined}
+          format={(v) => formatBytes(v, 1)}
+          series={[
+            s('mem', t('metric.memory'), 'var(--chart-1)', (p) => p.memUsed),
+            ...(node.swapTotal ? [s('swap', t('metric.swap'), 'var(--chart-3)', (p) => p.swapUsed)] : []),
+          ]}
+        />
+      </ChartCard>
+      <ChartCard title={t('metric.disk')} value={last ? `${formatBytes(last.diskUsed)} / ${formatBytes(diskTotal)}` : undefined}>
+        <HistoryChart points={points} hours={hours} yMax={diskTotal || undefined} format={(v) => formatBytes(v, 0)} series={[s('disk', t('metric.disk'), 'var(--chart-1)', (p) => p.diskUsed)]} />
+      </ChartCard>
+      <ChartCard title={t('metric.network')} value={last ? `↑ ${formatSpeed(last.netUp)} · ↓ ${formatSpeed(last.netDown)}` : undefined}>
+        <HistoryChart
+          points={points}
+          hours={hours}
+          format={(v) => formatSpeed(v)}
+          series={[s('up', t('metric.upload'), 'var(--chart-1)', (p) => p.netUp), s('down', t('metric.download'), 'var(--chart-2)', (p) => p.netDown)]}
+        />
+      </ChartCard>
+      <ChartCard title={t('metric.connections')} value={last ? `TCP ${last.tcp} · UDP ${last.udp}` : undefined}>
+        <HistoryChart
+          points={points}
+          hours={hours}
+          format={(v) => formatNumber(v, 0)}
+          series={[s('tcp', t('metric.tcp'), 'var(--chart-1)', (p) => p.tcp), s('udp', t('metric.udp'), 'var(--chart-2)', (p) => p.udp)]}
+        />
+      </ChartCard>
+      <ChartCard title={`${t('metric.load')} · ${t('metric.process')}`} value={last ? `${formatNumber(last.load1)} · ${last.process}` : undefined}>
+        <HistoryChart points={points} hours={hours} format={(v) => formatNumber(v, 1)} series={[s('load', t('metric.load'), 'var(--chart-1)', (p) => p.load1)]} />
+      </ChartCard>
+    </div>
+  )
+}
+
+function PingChart({ data, hours }: { data: PingData; hours: number }) {
+  const { t } = useTranslation()
+  const fmt = useTimeFormats(hours)
+  const [hidden, setHidden] = useState<Set<number>>(new Set())
+
+  const rows = useMemo(
+    () =>
+      data.points.map((p) => ({
+        t: p.at,
+        [String(p.task)]: p.value >= 0 ? p.value : null,
+      })),
+    [data.points],
+  )
+
+  return (
+    <Card size="small" styles={{ body: { padding: 16 } }}>
+      <ResponsiveContainer width="100%" height={240}>
+        <LineChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid stroke="var(--line)" vertical={false} strokeDasharray="2 4" />
+          <XAxis dataKey="t" tickFormatter={(v: number) => fmt.axis(v)} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickLine={false} minTickGap={30} />
+          <YAxis width={50} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={false} />
+          <ChartTooltip
+            labelFormatter={(label: unknown) => fmt.tooltip(Number(label))}
+            formatter={(value: unknown) => `${formatNumber(Number(value), 0)} ms`}
+            contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: 'var(--line)', background: 'var(--surface)' }}
+          />
+          {data.tasks
+            .filter((task) => !hidden.has(task.id))
+            .map((task) => (
+              <Line
+                key={task.id}
+                dataKey={String(task.id)}
+                name={task.name}
+                type="monotone"
+                stroke={PING_COLORS[data.tasks.indexOf(task) % PING_COLORS.length]}
+                strokeWidth={1.5}
+                dot={false}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            ))}
+        </LineChart>
+      </ResponsiveContainer>
+      <ul className="mt-4 divide-y divide-line border-t border-line">
+        {data.tasks.map((task) => (
+          <li key={task.id} className="flex flex-wrap items-center gap-3 py-2 text-[12px]">
+            <Checkbox
+              checked={!hidden.has(task.id)}
+              onChange={() =>
+                setHidden((h) => {
+                  const next = new Set(h)
+                  if (next.has(task.id)) next.delete(task.id)
+                  else next.add(task.id)
+                  return next
+                })
+              }
+            >
+              {task.name}
+            </Checkbox>
+            <span className="num ml-auto text-muted">{t('node.avg')} {formatNumber(task.avg, 1)} ms</span>
+            <span className="num text-muted">{t('node.min')} {formatNumber(task.min, 0)}</span>
+            <span className="num text-muted">{t('node.max')} {formatNumber(task.max, 0)}</span>
+            <span className={`num ${task.loss > 5 ? 'text-danger' : 'text-muted'}`}>{t('node.loss')} {formatNumber(task.loss, 1)}%</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function ChartSkeleton() {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Card key={i} size="small">
+          <Skeleton active paragraph={{ rows: 3 }} />
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+export function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) {
+  const { t } = useTranslation()
+  const recordHours = useStore((s) => s.site?.recordHours ?? 0)
+  const [range, setRange] = useState(0)
+  const liveVersion = useStore((s) => (range === 0 ? s.liveVersion : -1))
+  const ranges = adapter.historyRanges.filter((h) => h === 0 || h <= Math.max(recordHours, 1))
+  const pingRanges = adapter.target === 'nezha' ? [24] : ranges.filter((h) => h > 0)
+  const [tab, setTab] = useState<Tab>('load')
+  const tabs: Tab[] = ['load']
+  if (adapter.capabilities.ping) tabs.push('ping')
+  if (adapter.capabilities.onlineHistory && adapter.loadOnlineHistory) tabs.push('online')
+  const [pingRange, setPingRange] = useState(pingRanges.includes(24) ? 24 : (pingRanges[0] ?? 24))
+  const [history, setHistory] = useState<{ key: string; points: HistoryPoint[] } | null>(null)
+  const [ping, setPing] = useState<{ key: string; data: PingData } | null>(null)
+  const [error, setError] = useState(false)
+  const [nonce, setNonce] = useState(0)
+
+  const historyKey = `${node.id}:${range}:${nonce}`
+  const pingKey = `${node.id}:${pingRange}:${nonce}`
+
+  useEffect(() => {
+    if (tab !== 'load' || range === 0) return
+    let cancelled = false
+    setError(false)
+    adapter
+      .loadHistory(node.id, range)
+      .then((points) => !cancelled && setHistory({ key: historyKey, points }))
+      .catch(() => !cancelled && setError(true))
+    return () => {
+      cancelled = true
+    }
+  }, [tab, range, node.id, historyKey])
+
+  useEffect(() => {
+    if (tab !== 'ping' || !adapter.capabilities.ping) return
+    let cancelled = false
+    setError(false)
+    adapter
+      .loadPing(node.id, pingRange)
+      .then((data) => !cancelled && setPing({ key: pingKey, data }))
+      .catch(() => !cancelled && setError(true))
+    return () => {
+      cancelled = true
+    }
+  }, [tab, pingRange, node.id, pingKey])
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const live = useMemo(() => [...getLive(node.id)], [node.id, liveVersion])
+  const points = range === 0 ? live : history?.key === historyKey ? history.points : null
+  const pingData = ping?.key === pingKey ? ping.data : null
+  const rangeLabel = (h: number) => (h === 0 ? t('node.rangeLive') : h < 24 ? t('node.rangeHours', { count: h }) : t('node.rangeDays', { count: h / 24 }))
+  const activeRanges = tab === 'load' ? ranges : tab === 'ping' ? pingRanges : []
+  const activeRange = tab === 'load' ? range : tab === 'ping' ? pingRange : -1
+
+  const onChangeRange = (h: number) => (tab === 'load' ? setRange(h) : setPingRange(h))
+
+  return (
+    <section className="mt-16">
+      <h2 className="text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
+      <Tabs
+        className="node-tabs mt-2"
+        activeKey={tab}
+        onChange={(k) => {
+          setTab(k as Tab)
+          setError(false)
+        }}
+        items={tabs.map((k) => ({
+          key: k,
+          label: t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline'),
+        }))}
+        tabBarExtraContent={
+          <div className="flex flex-wrap items-center gap-2">
+            {activeRanges.length > 1 && (
+              <Segmented value={activeRange} onChange={(v) => onChangeRange(Number(v))} options={activeRanges.map((h) => ({ label: rangeLabel(h), value: h }))} />
+            )}
+            {((tab === 'load' && range > 0) || tab === 'ping') && (
+              <Button icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)} />
+            )}
+          </div>
+        }
+      />
+
+      {tab === 'load' && range === 0 && !adapter.capabilities.history && <p className="mt-3 text-[13px] text-muted">{t('node.liveOnly')}</p>}
+
+      <div className="mt-4">
+        {error ? (
+          <Empty description={t('app.loadError')} className="py-16" />
+        ) : tab === 'load' ? (
+          points === null ? (
+            <ChartSkeleton />
+          ) : points.length < 2 && range > 0 ? (
+            <Empty description={t('node.noHistory')} className="py-16" />
+          ) : (
+            <LoadCharts node={node} points={points} hours={range || 0.25} snap={snap} />
+          )
+        ) : tab === 'ping' ? (
+          pingData === null ? (
+            <ChartSkeleton />
+          ) : pingData.tasks.length === 0 ? (
+            <Empty description={t('node.noPing')} className="py-16" />
+          ) : (
+            <PingChart data={pingData} hours={pingRange} />
+          )
+        ) : (
+          <OnlineHistory nodeId={node.id} />
+        )}
+      </div>
+    </section>
+  )
+}
