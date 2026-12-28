@@ -12,7 +12,7 @@ src/
                  /api/v1/server/:id/online-history
     demo/        synthetic data for development and screenshots
   app/           store, router, visitor preferences, dialog state
-  components/    Ant Design-backed UI: charts, dialogs, node cards, ledger table
+  components/    local shadcn/ui-style UI kit (Radix + Tailwind), charts, dialogs, cards, ledger
   pages/         home and node pages
   i18n/          i18next setup and locales (en, zh-CN, zh-TW, ja)
   styles/        Tailwind v4 entry and Celadon design tokens
@@ -68,16 +68,19 @@ history, latency, online history). Features without data are hidden rather than 
 
 Colours come from the Celadon brand palette and are defined once as CSS variables in `src/styles/app.css`
 (`--paper`, `--ink`, `--muted`, `--line`, `--wash`, `--sage`, `--sage-text`, plus `--surface`, `--good`,
-`--warn`, `--warn-fill`, `--danger` and chart colours). Tailwind utilities such as `bg-paper` or `text-muted` map to them, and
+`--warn`, `--warn-fill`, `--danger` and chart colours), alongside radii, shadows and motion easing.
+`@theme inline` maps them to Tailwind utilities such as `bg-paper` or `text-muted`, and
 `[data-theme=dark]` swaps the values. Only the resolved theme is stored on `<html>`; the visitor's choice
 lives in `localStorage.appearance`, a key shared with other Komari themes.
 
 ## Component layer
 
-The UI uses **Ant Design 6** as its component library and **Recharts 3** for charts. The theme
-tokens are handed to Ant Design once in `src/app/theme.tsx` via `ConfigProvider` (palette, font,
-radius, component tokens); `src/styles/app.css` keeps the layout variables for Tailwind classes.
-There are no hand-rolled buttons, dialogs, tabs, selects, tables or charts.
+The UI uses a local **shadcn/ui-style** component kit in `src/components/ui/` styled with
+**Tailwind CSS v4** and built on **Radix UI** primitives for dialogs, popovers, dropdowns, tabs,
+tooltips, checkboxes and switches. **Recharts 3** remains the chart library, `lucide-react`
+supplies icons and `sonner` handles toasts. `src/app/theme.tsx` only mounts `TooltipProvider`
+and `Toaster`; the palette, typography, radii, shadows and motion live as CSS tokens in
+`src/styles/app.css`.
 
 See [docs/components.md](docs/components.md) for what maps to what.
 

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Descriptions, Empty, Select } from 'antd'
-import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons'
+import { ArrowLeft, RefreshCw } from 'lucide-react'
 import { adapter, getLive, useStore, useVisibleNodes } from '@/app/store'
 import { Link, navigate } from '@/app/router'
 import type { HistoryPoint, NodeInfo, Snapshot } from '@/core/model'
@@ -13,6 +12,11 @@ import { NodeCharts } from '@/components/Charts'
 import { HourGrid } from '@/components/HourGrid'
 import { levelFor, ReadingBar } from '@/components/meters'
 import { Bytes, Percent, Speed, StatusDot, useBilling, useRelativeTime, useUptime } from '@/components/atoms'
+import { Button } from '@/components/ui/button'
+import { Descriptions } from '@/components/ui/descriptions'
+import { Empty } from '@/components/ui/empty'
+import { Select } from '@/components/ui/select'
+import { cn } from '@/components/ui/utils'
 
 /* ---------- pieces ---------- */
 
@@ -29,7 +33,7 @@ function Stat({
 }) {
   return (
     <div className="min-w-0 py-5 md:px-5 md:first:pl-0">
-      <p className="text-[13px] text-muted">{label}</p>
+      <p className="text-[12.5px] font-medium tracking-[0.01em] text-muted">{label}</p>
       <div className="num mt-2 truncate text-[26px] leading-none font-light tracking-[-0.03em]">{children}</div>
       {instrument && <div className="mt-3">{instrument}</div>}
       {sub && <p className="num mt-2 truncate text-[12px] text-muted">{sub}</p>}
@@ -43,12 +47,7 @@ function InfoList({ title, rows }: { title: string; rows: [string, ReactNode][] 
   return (
     <section>
       <h2 className="eyebrow mb-3">{title}</h2>
-      <Descriptions
-        column={1}
-        size="small"
-        colon={false}
-        items={visible.map(([label, children], i) => ({ key: `${i}-${label}`, label, children }))}
-      />
+      <Descriptions items={visible.map(([label, children], i) => ({ key: `${i}-${label}`, label, children }))} />
     </section>
   )
 }
@@ -60,19 +59,19 @@ function NodeSwitcher({ current }: { current: NodeInfo }) {
   const fed = useStore((s) => s.fed)
   return (
     <Select
-      showSearch
-      optionFilterProp="label"
+      searchable
+      className="w-full"
       value={current.id}
-      style={{ width: 220 }}
-      aria-label={t('node.switch')}
+      ariaLabel={t('node.switch')}
       placeholder={t('node.switch')}
-      onChange={(id: string) => navigate(adapter.nodePath(id))}
+      searchPlaceholder={t('node.switch')}
+      onChange={(id) => navigate(adapter.nodePath(id))}
       options={nodes.map((n) => ({
         value: n.id,
         label: stripFlag(n.name),
         title: stripFlag(n.name),
       }))}
-      labelRender={() => (
+      renderValue={() => (
         <span className="flex items-center gap-2">
           <StatusDot online={Boolean(snapshots[current.id]?.online)} pending={!fed && !snapshots[current.id]} />
           {t('node.switch')}
@@ -136,6 +135,7 @@ export function NodePage({ id }: { id: string }) {
   const day = useDaySummary(nodeId, snap)
   const week = useWeekHistory(nodeId)
   const liveTick = useStore((s) => s.liveVersion)
+  const fed = useStore((s) => s.fed)
 
   const liveNet = useMemo(() => {
     const points = getLive(nodeId)
@@ -150,8 +150,11 @@ export function NodePage({ id }: { id: string }) {
   if (!node) {
     return (
       <div className="wrap pt-16">
-        <Link href="/" className="inline-flex items-center gap-2 text-[13px] text-muted hover:text-ink">
-          <ArrowLeftOutlined />
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-md text-[13px] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+        >
+          <ArrowLeft className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
           {t('node.back')}
         </Link>
         <Empty className="mt-16" description={t('node.notFound')} />
@@ -160,7 +163,6 @@ export function NodePage({ id }: { id: string }) {
   }
 
   const online = Boolean(snap?.online)
-  const fed = useStore((s) => s.fed)
   const pending = !snap && !fed
   const memTotal = snap?.memTotal || node.memTotal
   const diskTotal = snap?.diskTotal || node.diskTotal
@@ -189,11 +191,16 @@ export function NodePage({ id }: { id: string }) {
   return (
     <div className="wrap pt-8 md:pt-12">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/" className="inline-flex min-h-10 items-center gap-2 rounded-md text-[13px] text-muted transition-colors hover:text-ink">
-          <ArrowLeftOutlined />
+        <Link
+          href="/"
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md text-[13px] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+        >
+          <ArrowLeft className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
           {t('node.back')}
         </Link>
-        <NodeSwitcher current={node} />
+        <div className="flex min-w-0 max-w-[220px] flex-1 items-center justify-end sm:w-[220px] sm:flex-none">
+          <NodeSwitcher current={node} />
+        </div>
       </div>
 
       <header className="fade-in mt-8 md:mt-10">
@@ -225,7 +232,7 @@ export function NodePage({ id }: { id: string }) {
         </p>
       </header>
 
-      <section className={`mt-10 grid grid-cols-2 border-y border-line md:grid-cols-3 md:divide-x md:divide-line xl:grid-cols-5 ${online ? '' : 'opacity-50'}`}>
+      <section className={cn('mt-10 grid grid-cols-2 border-y border-line md:grid-cols-3 md:divide-x md:divide-line xl:grid-cols-5', !online && 'opacity-50')}>
         <Stat
           label={t('metric.cpu')}
           sub={node.cpuCores ? t('metric.cores', { count: node.cpuCores }) : undefined}
@@ -289,7 +296,9 @@ export function NodePage({ id }: { id: string }) {
                   <span className="num">
                     ↑ {formatBytes(day.summary.todayUp)} · ↓ {formatBytes(day.summary.todayDown)}
                   </span>
-                  <Button type="text" size="small" icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={day.refresh} />
+                  <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t('node.refresh')} onClick={day.refresh}>
+                    <RefreshCw className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
+                  </Button>
                 </span>
               ) : (
                 ''

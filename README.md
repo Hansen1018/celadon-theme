@@ -5,18 +5,20 @@
 # Celadon
 
 **A calm status page for [Komari](https://github.com/komari-monitor/komari) and
-[Nezha](https://github.com/nezhahq/nezha), rebuilt on Ant Design.**
+[Nezha](https://github.com/nezhahq/nezha), built with local shadcn/ui-style components on
+Radix UI and Tailwind CSS v4.**
 
 Celadon keeps the layout and information structure of
 [zool-theme](https://github.com/foru17/zool-theme): a fleet overview band, a ledger of nodes,
-node pages with live and historical charts. The difference is the UI layer: controls, tables,
-dialogs, tabs and statistics come from a mature component library instead of hand-drawn pieces.
+node pages with live and historical charts. The difference is the UI layer: a local
+shadcn/ui-style component kit on Radix primitives and Tailwind CSS v4, with accessible
+keyboard, focus and layering behaviour instead of a heavy runtime component library.
 
 <p align="center">
   <a href="https://github.com/Hansen1018/celadon-theme/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Hansen1018/celadon-theme?style=flat-square&color=191B1A&label=release" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Hansen1018/celadon-theme/total?style=flat-square&color=191B1A" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Hansen1018/celadon-theme?style=flat-square&color=191B1A" /></a>
-  <img alt="CI" src="https://img.shields.io/badge/ci-passing-brightgreen?style=flat-square" />
+  <a href="https://github.com/Hansen1018/celadon-theme/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hansen1018/celadon-theme/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Hansen1018/celadon-theme?style=flat-square&color=53695A" /></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-53695A?style=flat-square" /></a>
   <br />
@@ -36,10 +38,13 @@ dialogs, tabs and statistics come from a mature component library instead of han
 
 ## Stack
 
-- **Ant Design 6** — Button, Select, Segmented, Tabs, Table, Modal, Descriptions, Statistic,
-  Progress, Dropdown, Tag, Skeleton, Empty and more
+- **Local shadcn/ui-style components** — `src/components/ui/`: Button, Select, MultiSelect,
+  Segmented, Tabs, Table, Dialog, Dropdown, Popover, Tooltip, Checkbox, Switch, Descriptions,
+  Statistic, Progress, Badge, Skeleton and Empty, styled with Tailwind CSS v4
+- **Radix UI** — accessible Dialog, Popover, Dropdown Menu, Tabs, Checkbox, Switch and Tooltip
+  primitives underneath the local components
 - **Recharts 3** — all line and area charts
-- React 19, TypeScript, Vite 8, Tailwind CSS v4 (layout and design tokens only)
+- React 19, TypeScript, Vite 8, Tailwind CSS v4, lucide-react icons, sonner toasts
 - i18next — English, 简体中文, 繁體中文, 日本語
 
 The theme is a single React app with a thin adapter per backend: `src/core/model.ts` is the only
@@ -48,7 +53,7 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
 ## Features
 
 - **Fleet at a glance.** Online nodes, bandwidth, traffic, what needs attention and monthly cost.
-- **Two home views.** A dense Ant Design Table ledger for comparing nodes, or a card grid for
+- **Two home views.** A dense ledger for comparing nodes, or a card grid for
   reading one node at a time. Filter by group and region, sort, and share the filter in the URL.
 - **Node pages.** Live CPU / memory / disk / network / load readings, system, network and billing
   descriptions, a 7-day reporting grid, and a Charts section with **Load**, **Latency** and
@@ -65,10 +70,10 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
 
 ## Install
 
-**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.1.1.zip` → select
+**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.2.0.zip` → select
 **Celadon**. Details and upgrades: [docs/install-komari.md](docs/install-komari.md).
 
-**Nezha** — unzip `celadon-nezha-v0.1.1.zip`, then mount `celadon-dist/` over the template the
+**Nezha** — unzip `celadon-nezha-v0.2.0.zip`, then mount `celadon-dist/` over the template the
 dashboard uses:
 
 ```yaml
@@ -119,6 +124,15 @@ pnpm check           # types, tests, i18n
 pnpm build && pnpm check:size && pnpm package
 ```
 
+Pull requests must follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)
+and carry at least one `type:*` label matching Type of Change plus at least one `area:*` label
+matching Affected Area; the `PR Template Check` workflow validates the description and labels.
+Run the same check locally with:
+
+```bash
+PR_LABELS="type:ci,area:scripts" node scripts/check-pr-template.mjs --body-file pr-body.md
+```
+
 Architecture, data flow and adding a backend: [docs/architecture.md](docs/architecture.md).
 The component layer: [docs/components.md](docs/components.md).
 
@@ -126,9 +140,11 @@ The component layer: [docs/components.md](docs/components.md).
 
 Layout and product concept adapted from [zool-theme](https://github.com/foru17/zool-theme)
 (MIT) by [@luoleiorg](https://x.com/luoleiorg). Celadon replaces its hand-drawn UI layer with
-[Ant Design](https://ant.design) (MIT), [Recharts](https://recharts.org) (MIT) and
-[Ant Design Icons](https://ant.design) (MIT). Typeface [Inter](https://rsms.me/inter/) (SIL OFL);
-flags [flag-icons](https://github.com/lipis/flag-icons) (MIT); system icons
+local shadcn/ui-style components built on [Radix UI](https://www.radix-ui.com) (MIT),
+[Tailwind CSS](https://tailwindcss.com) (MIT), [Recharts](https://recharts.org) (MIT),
+[lucide](https://lucide.dev) (ISC) icons and [sonner](https://sonner.emilkowal.ski) (MIT)
+toasts. Typeface [Inter](https://rsms.me/inter/) (SIL OFL); flags
+[flag-icons](https://github.com/lipis/flag-icons) (MIT); system icons
 [Simple Icons](https://simpleicons.org) (CC0).
 
 ## License

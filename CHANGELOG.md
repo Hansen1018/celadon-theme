@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased
+
+## 0.2.0 — 2026-12-28
+
+- **Local shadcn/ui-style component layer.** Replaced Ant Design 6 and
+  `@ant-design/icons` with in-repo components in `src/components/ui/` built on Radix UI
+  primitives and Tailwind CSS v4. Buttons, inputs, cards, badges, alerts, selects and
+  multi-selects, segmented controls, dialogs, dropdowns, popovers, tooltips, tabs,
+  checkboxes, switches, tables, descriptions, statistics, progress bars, skeletons and empty
+  states are now local components; `src/app/theme.tsx` only mounts `TooltipProvider` and the
+  `sonner` toaster, and there is no CSS-in-JS runtime.
+- **Dependencies.** Removed `antd` and `@ant-design/icons`; added `@radix-ui/react-checkbox`,
+  `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-popover`,
+  `@radix-ui/react-switch`, `@radix-ui/react-tabs`, `@radix-ui/react-tooltip`,
+  `class-variance-authority`, `clsx`, `lucide-react`, `tailwind-merge` and `sonner`.
+- **Smaller bundles.** Entry scripts are now about 320 kB gzipped per target (Komari
+  319,776 bytes; Nezha 320,557 bytes), down from about 525 kB with Ant Design; CSS is about
+  11 kB gzipped.
+- **Design tokens and polish.** Adopted the selected **A · 瓷青墨玉** palette for both themes:
+  paper `#f5f7f3` / ink `#141b17` / accent `#1d6b4f` in light, and deep ink-jade
+  `#0f1512` / surface `#18211c` / accent `#7ac59f` in dark. Refined spacing, type, radii,
+  borders, shadows, motion and hover/focus/disabled states, added accessible focus-visible
+  rings, Radix open/close transitions and a reduced-motion fallback; the mobile overview and
+  card grid now fit down to 320 px.
+- **Accessibility.** WAI-ARIA radio-group segmented controls with arrow / Home / End keys,
+  searchable listbox selects with active-descendant tracking, Radix dialog/dropdown/popover/
+  tooltip semantics, `aria-sort` on sortable ledger headers, pressable Peak cut state and a
+  password visibility toggle in the sign-in dialog.
+- **i18n.** Added the `auth.showPassword`, `auth.hidePassword` and `node.range` keys across
+  all four locales.
+- **Fixes.** Corrected custom LedgerTable column renderers, kept card footers wrapping on
+  320 px screens, and stopped unknown values in `Statistic` from truncating long durations.
+- **Docs and screenshots.** Updated both READMEs, architecture and component docs, the
+  Komari manifest description, the pull-request template and the brand banner; refreshed all
+  documentation screenshots in light/dark desktop and mobile.
+- **CI.** Added GitHub Actions CI (typecheck, tests, i18n, build, size check and packaging on
+  Node 22 with pnpm) and a PR template compliance check backed by `scripts/check-pr-template.mjs`,
+  including required `type:*` / `area:*` labels validated against the template selections.
+
 ## 0.1.1 — 2026-12-27
 
 - **GPU display.** Every reported GPU is listed by name under the processor with its own

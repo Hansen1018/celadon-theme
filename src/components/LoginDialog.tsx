@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Button, Divider, Form, Input, Modal } from 'antd'
 import { adapter, useStore } from '@/app/store'
 import { closeDialog, useDialog } from '@/app/ui'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Input, Label, PasswordInput } from '@/components/ui/input'
 
 interface LoginValues {
   username: string
@@ -41,42 +44,67 @@ function LoginForm() {
     }
   }
 
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    void submit({
+      username: String(form.get('username') ?? ''),
+      password: String(form.get('password') ?? ''),
+      code: needCode ? String(form.get('code') ?? '') : undefined,
+    })
+  }
+
   return (
-    <div className="p-2 sm:p-4">
-      <p className="text-[13px] text-muted">{t('auth.subtitle', { site: siteTitle })}</p>
+    <div>
+      <DialogTitle>{t('auth.title')}</DialogTitle>
+      <DialogDescription>{t('auth.subtitle', { site: siteTitle })}</DialogDescription>
 
       {site?.passwordLogin !== false && (
-        <Form layout="vertical" onFinish={submit} requiredMark={false} className="mt-5">
-          <Form.Item name="username" label={t('auth.username')} rules={[{ required: true }]}>
-            <Input size="large" autoComplete="username" autoFocus />
-          </Form.Item>
-          <Form.Item name="password" label={t('auth.password')} rules={[{ required: true }]}>
-            <Input.Password size="large" autoComplete="current-password" />
-          </Form.Item>
+        <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="login-username">{t('auth.username')}</Label>
+            <Input id="login-username" name="username" size="lg" autoComplete="username" autoFocus required />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="login-password">{t('auth.password')}</Label>
+            <PasswordInput id="login-password" name="password" size="lg" autoComplete="current-password" required />
+          </div>
           {needCode && (
-            <Form.Item name="code" label={t('auth.code')} rules={[{ required: true }]}>
-              <Input size="large" inputMode="numeric" autoComplete="one-time-code" maxLength={8} />
-            </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="login-code">{t('auth.code')}</Label>
+              <Input
+                id="login-code"
+                name="code"
+                size="lg"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                autoFocus
+                required
+              />
+            </div>
           )}
           {message && (
-            <Alert
-              className="mb-4"
-              type={message.kind}
-              message={message.text}
-              showIcon
-              role={message.kind === 'error' ? 'alert' : 'status'}
-            />
+            <Alert tone={message.kind === 'error' ? 'error' : message.kind === 'success' ? 'success' : 'info'}>
+              {message.text}
+            </Alert>
           )}
-          <Button type="primary" htmlType="submit" block size="large" loading={busy}>
+          <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy}>
             {busy ? t('auth.submitting') : t('auth.submit')}
           </Button>
-        </Form>
+        </form>
       )}
 
       {oauth && (
         <>
-          {site?.passwordLogin !== false && <Divider plain>{t('auth.or')}</Divider>}
-          <Button block size="large" href={oauth} className="mt-2">
+          {site?.passwordLogin !== false && (
+            <div className="my-5 flex items-center gap-3 text-[11px] tracking-[0.12em] text-muted uppercase">
+              <span className="h-px flex-1 bg-line" />
+              <span>{t('auth.or')}</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          )}
+          <Button variant="outline" size="lg" className="w-full" href={oauth}>
             {t('auth.oauth', {
               provider: site?.oauthProvider ? site.oauthProvider[0].toUpperCase() + site.oauthProvider.slice(1) : 'SSO',
             })}
@@ -92,15 +120,15 @@ export function LoginDialog() {
   const open = useDialog('login')
   const { t } = useTranslation()
   return (
-    <Modal
+    <Dialog
       open={open}
-      onCancel={() => closeDialog('login')}
-      footer={null}
-      width={440}
-      title={t('auth.title')}
-      destroyOnHidden
+      onOpenChange={(next) => {
+        if (!next) closeDialog('login')
+      }}
     >
-      <LoginForm />
-    </Modal>
+      <DialogContent closeLabel={t('auth.close')} className="p-6 sm:p-7">
+        <LoginForm />
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Result, Skeleton } from 'antd'
+import { TriangleAlert } from 'lucide-react'
 import { adapter, start, useStore } from './store'
 import { usePathname } from './router'
 import { setDefaultAppearance } from './prefs'
@@ -13,19 +13,25 @@ import { LoginDialog } from '@/components/LoginDialog'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { HomePage } from '@/pages/HomePage'
 import { NodePage } from '@/pages/NodePage'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 
 function Loading({ node }: { node: string | null }) {
   const { t } = useTranslation()
   return (
     <div className="wrap pt-10 md:pt-16" aria-busy="true">
       <p className="sr-only">{t('status.connecting')}</p>
-      <Skeleton active title={{ width: 180 }} paragraph={false} />
-      {node && <Skeleton.Input active block style={{ height: 56, marginTop: 24 }} />}
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-44 rounded-full" />
+        <Skeleton className="h-11 w-64 rounded-full" />
+      </div>
+      {node && <Skeleton className="mt-6 h-14 w-full rounded-2xl" />}
       <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: node ? 6 : 8 }, (_, i) => (
-          <div key={i} className="card p-5">
-            <Skeleton active paragraph={{ rows: 3 }} />
-          </div>
+          <Card key={i} className="p-5">
+            <SkeletonText lines={3} />
+          </Card>
         ))}
       </div>
     </div>
@@ -36,16 +42,16 @@ function LoadError() {
   const { t } = useTranslation()
   return (
     <div className="wrap pt-16">
-      <Result
-        status="warning"
-        title={t('app.loadError')}
-        subTitle={t('app.loadErrorHint')}
-        extra={
-          <Button type="primary" onClick={() => start()}>
-            {t('app.retry')}
-          </Button>
-        }
-      />
+      <div role="alert" className="mx-auto max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-card">
+        <span className="mx-auto grid size-12 place-items-center rounded-full border border-warn-fill/30 bg-warn-fill/10 text-warn">
+          <TriangleAlert className="size-5" strokeWidth={1.7} aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-[18px] font-medium tracking-[-0.015em]">{t('app.loadError')}</h1>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{t('app.loadErrorHint')}</p>
+        <Button className="mt-5" variant="primary" onClick={() => start()}>
+          {t('app.retry')}
+        </Button>
+      </div>
     </div>
   )
 }
@@ -80,7 +86,7 @@ function AppInner() {
     <>
       <a
         href="#main"
-        className="fixed top-2 left-4 z-50 -translate-y-20 rounded-full bg-ink px-4 py-2 text-[13px] text-paper focus:translate-y-0"
+        className="fixed top-2 left-4 z-50 -translate-y-20 rounded-full bg-ink px-4 py-2 text-[13px] text-paper shadow-pop transition-transform focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
       >
         {t('app.skip')}
       </a>

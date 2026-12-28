@@ -1,8 +1,8 @@
 {
   "name": "Celadon",
   "short": "celadon-theme",
-  "description": "Celadon - a calm status page for Komari and Nezha, built with Ant Design. 基于 Ant Design 的 Komari / Nezha 状态页主题。",
-  "version": "0.1.1",
+  "description": "Celadon - a calm status page for Komari and Nezha, built with local shadcn/ui-style components on Radix UI and Tailwind CSS. 基于 Radix UI 与 Tailwind CSS 的 Komari / Nezha 状态页主题。",
+  "version": "0.2.0",
   "author": "Hansen1018",
   "url": "https://github.com/Hansen1018/celadon-theme",
   "preview": "preview.png",

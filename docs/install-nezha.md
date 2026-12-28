@@ -22,7 +22,7 @@ a manual install — unzip it and use its `dist/` directory as the template dire
 
 ## Docker Compose
 
-1. Download `celadon-nezha-v0.1.1.zip` and unzip it next to your `docker-compose.yaml`. You get a `celadon-dist/` folder; `celadon-dist` remains the directory name for Celadon.
+1. Download `celadon-nezha-v0.2.0.zip` and unzip it next to your `docker-compose.yaml`. You get a `celadon-dist/` folder; `celadon-dist` remains the directory name for Celadon.
 2. Check which template is active:
 
    ```bash
@@ -102,7 +102,7 @@ after repeated failures; the dialog says so.
   Leaving the old hashed files in place costs a few hundred KB and lets those visitors finish their session.
   Sweep them the next time you upgrade.
   ```bash
-  unzip -o celadon-nezha-v0.1.1.zip -d /tmp/celadon && cp -r /tmp/celadon/celadon-dist/. ./celadon-dist/
+  unzip -o celadon-nezha-v0.2.0.zip -d /tmp/celadon && cp -r /tmp/celadon/celadon-dist/. ./celadon-dist/
   ```
   No restart is needed unless you change the mount.
 - Rollback: remove the volume line and `docker compose up -d`. The built-in template comes back.

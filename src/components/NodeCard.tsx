@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Card, Skeleton } from 'antd'
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Link } from '@/app/router'
 import { adapter, useStore } from '@/app/store'
 import type { NodeInfo, Snapshot } from '@/core/model'
@@ -10,6 +9,8 @@ import { stripFlag } from '@/core/region'
 import { Bytes, Percent, RegionTag, Speed, StatusDot, useBilling, useUptime, useRelativeTime } from './atoms'
 import { levelFor, ReadingBar } from './meters'
 import { OsGlyph } from './OsGlyph'
+import { Card } from '@/components/ui/card'
+import { SkeletonText } from '@/components/ui/skeleton'
 
 const osShort = (os: string) =>
   os
@@ -66,14 +67,18 @@ export function NodeCard({ node, snap, pending }: { node: NodeInfo; snap?: Snaps
     .join(' · ')
 
   return (
-    <Link href={adapter.nodePath(node.id)} className="block">
-      <Card hoverable className="node-card h-full" styles={{ body: { padding: 20 } }}>
+    <Link
+      href={adapter.nodePath(node.id)}
+      data-pending={pending ? '' : undefined}
+      className="group block h-full min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+    >
+      <Card className="node-card flex h-full min-w-0 flex-col p-5 transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out-soft)] group-hover:-translate-y-0.5 group-hover:border-line-strong group-hover:shadow-card-hover">
         <div className="flex items-start gap-3">
           <StatusDot online={online} pending={pending || cond.kind === 'never'} className="mt-[7px]" />
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-2">
               <OsGlyph os={node.os} tile={20} size={13} />
-              <span className="truncate text-[16px] font-medium tracking-[-0.01em]">{stripFlag(node.name)}</span>
+              <span className="truncate text-[16px] font-medium tracking-[-0.015em]">{stripFlag(node.name)}</span>
             </div>
             <span className="mt-1 block truncate text-[12px] text-muted">{spec || '—'}</span>
           </div>
@@ -81,58 +86,56 @@ export function NodeCard({ node, snap, pending }: { node: NodeInfo; snap?: Snaps
         </div>
 
         {!shown ? (
-          <div className="mt-5">
-            <Skeleton active title={false} paragraph={{ rows: 4 }} />
-          </div>
+          <SkeletonText lines={4} title={false} className="mt-5" />
         ) : (
           <>
             <div className="mt-5 grid grid-cols-3 gap-4">
               <div className="min-w-0">
-                <div className="text-[12px] text-muted">{t('metric.cpu')}</div>
-                <div className="num text-[22px] font-light leading-7">
+                <div className="text-[11.5px] text-muted">{t('metric.cpu')}</div>
+                <div className="num mt-0.5 text-[23px] leading-7 font-light tracking-[-0.03em]">
                   <Percent value={cpu} />
                 </div>
-                <ReadingBar className="mt-1" percent={cpu} level={levelFor('cpu', cpu)} steps={12} />
-                <div className="num mt-1 text-[11px] text-muted">
+                <ReadingBar className="mt-1.5" percent={cpu} level={levelFor('cpu', cpu)} steps={12} />
+                <div className="num mt-1.5 text-[11px] text-muted">
                   {t('metric.load')} {snap!.load1.toFixed(2)}
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="text-[12px] text-muted">{t('metric.memory')}</div>
-                <div className="num text-[22px] font-light leading-7">
+                <div className="text-[11.5px] text-muted">{t('metric.memory')}</div>
+                <div className="num mt-0.5 text-[23px] leading-7 font-light tracking-[-0.03em]">
                   <Percent value={memPct} />
                 </div>
-                <ReadingBar className="mt-1" percent={memPct} level={levelFor('memory', memPct)} steps={12} />
-                <div className="num mt-1 text-[11px] text-muted">{usedOfTotal(snap!.memUsed, memTotal)}</div>
+                <ReadingBar className="mt-1.5" percent={memPct} level={levelFor('memory', memPct)} steps={12} />
+                <div className="num mt-1.5 text-[11px] text-muted">{usedOfTotal(snap!.memUsed, memTotal)}</div>
               </div>
               <div className="min-w-0">
-                <div className="text-[12px] text-muted">{t('metric.disk')}</div>
-                <div className="num text-[22px] font-light leading-7">
+                <div className="text-[11.5px] text-muted">{t('metric.disk')}</div>
+                <div className="num mt-0.5 text-[23px] leading-7 font-light tracking-[-0.03em]">
                   <Percent value={diskPct} />
                 </div>
-                <ReadingBar className="mt-1" percent={diskPct} level={levelFor('disk', diskPct)} steps={12} />
-                <div className="num mt-1 text-[11px] text-muted">{usedOfTotal(snap!.diskUsed, diskTotal)}</div>
+                <ReadingBar className="mt-1.5" percent={diskPct} level={levelFor('disk', diskPct)} steps={12} />
+                <div className="num mt-1.5 text-[11px] text-muted">{usedOfTotal(snap!.diskUsed, diskTotal)}</div>
               </div>
             </div>
 
-            <div className="mt-5 border-t border-line pt-4">
-              <div className="text-[12px] text-muted">{t('node.speed')}</div>
-              <div className="grid grid-cols-2 gap-3 text-[20px] leading-6 font-light tracking-[-0.02em]">
+            <div className="mt-5 border-t border-line/70 pt-4">
+              <div className="text-[11.5px] text-muted">{t('node.speed')}</div>
+              <div className="mt-0.5 grid grid-cols-2 gap-3 text-[20px] leading-6 font-light tracking-[-0.02em]">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <ArrowUpOutlined className="text-muted" aria-hidden />
+                  <ArrowUp className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
                   <Speed value={snap!.netUp} />
                 </span>
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <ArrowDownOutlined className="text-muted" aria-hidden />
+                  <ArrowDown className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
                   <Speed value={snap!.netDown} />
                 </span>
               </div>
-              <div className="mt-1 flex min-w-0 items-center gap-1 text-[13px] leading-5 whitespace-nowrap">
+              <div className="mt-1 flex min-w-0 items-center gap-1 text-[12.5px] leading-5 whitespace-nowrap">
                 <span className="min-w-0 truncate text-muted">{t('metric.traffic')}</span>
-                <ArrowUpOutlined className="text-muted" aria-hidden />
+                <ArrowUp className="size-3 shrink-0 text-muted" aria-hidden="true" />
                 <Bytes value={snap!.totalUp} />
                 <span className="text-muted">·</span>
-                <ArrowDownOutlined className="text-muted" aria-hidden />
+                <ArrowDown className="size-3 shrink-0 text-muted" aria-hidden="true" />
                 <Bytes value={snap!.totalDown} />
                 {quota !== null && (
                   <span className={`num ml-auto shrink-0 ${quota >= 95 ? 'text-danger' : quota >= 80 ? 'text-warn' : 'text-muted'}`}>
@@ -144,7 +147,7 @@ export function NodeCard({ node, snap, pending }: { node: NodeInfo; snap?: Snaps
           </>
         )}
 
-        <div className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-[12px] text-muted">
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-line/70 pt-3 text-[12px] text-muted">
           {pending ? (
             <span className="skeleton h-3 flex-1" aria-hidden="true" />
           ) : cond.kind === 'online' ? (

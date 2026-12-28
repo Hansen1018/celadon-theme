@@ -1,13 +1,16 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Empty, Input, Modal } from 'antd'
-import { EnterOutlined, SearchOutlined } from '@ant-design/icons'
+import { CornerDownLeft, Search } from 'lucide-react'
 import { adapter, useStore, useVisibleNodes } from '@/app/store'
 import { closeDialog, useDialog } from '@/app/ui'
 import { navigate } from '@/app/router'
 import { regionName, stripFlag } from '@/core/region'
 import { formatPercent } from '@/core/format'
 import { RegionTag, StatusDot } from './atoms'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Empty } from '@/components/ui/empty'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/components/ui/utils'
 
 function SearchPanel() {
   const { t, i18n } = useTranslation()
@@ -43,8 +46,8 @@ function SearchPanel() {
 
   return (
     <div onKeyDown={onKeyDown}>
-      <div className="flex h-14 items-center gap-3 border-b border-line px-5">
-        <SearchOutlined className="text-muted" aria-hidden />
+      <div className="flex h-14 items-center gap-3 border-b border-line/80 px-5">
+        <Search className="size-4 shrink-0 text-muted" aria-hidden="true" />
         <Input
           autoFocus
           variant="borderless"
@@ -61,37 +64,40 @@ function SearchPanel() {
           aria-activedescendant={results[active] ? `search-option-${active}` : undefined}
           className="flex-1 text-[16px]"
         />
-        <kbd className="rounded-[6px] border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">Esc</kbd>
+        <kbd className="rounded-md border border-line bg-wash/60 px-1.5 py-0.5 font-mono text-[10.5px] text-muted">Esc</kbd>
       </div>
-      <ul id="search-results" role="listbox" className="max-h-[min(420px,60dvh)] overflow-y-auto p-2">
+      <div id="search-results" role="listbox" className="max-h-[min(420px,60dvh)] overflow-y-auto p-2">
         {results.map((n, i) => {
           const s = snapshots[n.id]
           return (
-            <li key={n.id} id={`search-option-${i}`} role="option" aria-selected={i === active}>
-              <button
-                type="button"
-                tabIndex={-1}
-                onMouseMove={() => setActive(i)}
-                onClick={() => open(n.id)}
-                className={`flex h-12 w-full items-center gap-3 rounded-[12px] px-3 text-left ${i === active ? 'bg-wash' : ''}`}
-              >
-                <StatusDot online={Boolean(s?.online)} pending={!fed && !s} />
-                <span className="min-w-0 flex-1 truncate text-[14px]">{stripFlag(n.name)}</span>
-                <span className="hidden truncate text-[12px] text-muted sm:block">{n.groups[0]}</span>
-                <RegionTag code={n.region} />
-                <span className="num w-12 text-right text-[12px] text-muted">{s?.online ? `${formatPercent(s.cpu)}%` : '—'}</span>
-              </button>
-            </li>
+            <button
+              key={n.id}
+              id={`search-option-${i}`}
+              type="button"
+              role="option"
+              aria-selected={i === active}
+              tabIndex={-1}
+              onMouseMove={() => setActive(i)}
+              onClick={() => open(n.id)}
+              className={cn(
+                'flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors focus:outline-none',
+                i === active ? 'bg-wash text-ink' : 'text-ink hover:bg-wash/50',
+              )}
+            >
+              <StatusDot online={Boolean(s?.online)} pending={!fed && !s} />
+              <span className="min-w-0 flex-1 truncate text-[14px]">{stripFlag(n.name)}</span>
+              <span className="hidden truncate text-[12px] text-muted sm:block">{n.groups[0]}</span>
+              <RegionTag code={n.region} />
+              <span className="num w-12 text-right text-[12px] text-muted">{s?.online ? `${formatPercent(s.cpu)}%` : '—'}</span>
+            </button>
           )
         })}
         {results.length === 0 && (
-          <li>
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('toolbar.noResults')} />
-          </li>
+          <Empty description={t('toolbar.noResults')} compact className="border-0 py-10" />
         )}
-      </ul>
-      <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3 text-[12px] text-muted">
-        <EnterOutlined />
+      </div>
+      <div className="flex items-center justify-end gap-2 border-t border-line/80 px-5 py-3 text-[12px] text-muted">
+        <CornerDownLeft className="size-3.5" aria-hidden="true" />
         {t('toolbar.searchHint')}
       </div>
     </div>
@@ -102,18 +108,21 @@ export function SearchDialog() {
   const { t } = useTranslation()
   const open = useDialog('search')
   return (
-    <Modal
+    <Dialog
       open={open}
-      onCancel={() => closeDialog('search')}
-      footer={null}
-      closable={false}
-      width={600}
-      title={t('toolbar.search')}
-      style={{ top: '12vh' }}
-      styles={{ body: { padding: 0, overflow: 'hidden' }, header: { display: 'none' } }}
-      destroyOnHidden
+      onOpenChange={(next) => {
+        if (!next) closeDialog('search')
+      }}
     >
-      <SearchPanel />
-    </Modal>
+      <DialogContent
+        showCloseButton={false}
+        position="top"
+        className="max-w-[600px] overflow-hidden rounded-2xl p-0 sm:top-[12vh]"
+      >
+        <DialogTitle className="sr-only">{t('toolbar.search')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('toolbar.searchPlaceholder')}</DialogDescription>
+        <SearchPanel />
+      </DialogContent>
+    </Dialog>
   )
 }

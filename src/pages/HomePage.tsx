@@ -1,14 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dropdown, Empty, Segmented, Select, Statistic, Tag, Tooltip } from 'antd'
-import {
-  ApartmentOutlined,
-  AppstoreOutlined,
-  CheckOutlined,
-  ClearOutlined,
-  SwapOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons'
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, LayoutGrid, List, Network, Rows3, Rows4, X } from 'lucide-react'
 import { adapter, useStore, useVisibleNodes } from '@/app/store'
 import { setDensity, setGrouping, setView, useDensity, useGrouping, useView } from '@/app/prefs'
 import { useExchangeRates } from '@/app/rates'
@@ -22,6 +14,14 @@ import { levelFor, type Level } from '@/components/meters'
 import { RegionFlag, StatusDot } from '@/components/atoms'
 import { NodeCard } from '@/components/NodeCard'
 import { LedgerTable, type LedgerRow } from '@/components/LedgerTable'
+import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Empty } from '@/components/ui/empty'
+import { MultiSelect } from '@/components/ui/select'
+import { Segmented } from '@/components/ui/segmented'
+import { Statistic } from '@/components/ui/statistic'
+import { Tooltip } from '@/components/ui/tooltip'
+import { cn } from '@/components/ui/utils'
 
 /* ---------- sorting ---------- */
 
@@ -125,12 +125,12 @@ function Metric({
 }) {
   const fed = useStore((s) => s.fed)
   return (
-    <div className={`overview-metric min-w-0 py-3 md:py-4 lg:px-5 lg:py-5 lg:first:pl-0 ${className}`}>
+    <div className={cn('overview-metric min-w-0 py-3 md:py-4 lg:px-5 lg:py-5 lg:first:pl-0', className)}>
       <Statistic
         title={label}
         value={fed ? value : '—'}
-        styles={{ content: { fontSize: 24, fontWeight: 300, lineHeight: 1, paddingTop: 6 } }}
-        className={fed ? tone : 'text-faint'}
+        titleClassName="text-[12px]"
+        valueClassName={cn('mt-1.5 text-[24px] leading-none font-light', fed ? tone : 'text-faint')}
       />
       {sub ? <p className="num mt-2 truncate text-[11px] text-muted">{fed ? sub : '—'}</p> : null}
     </div>
@@ -283,12 +283,8 @@ export function HomePage() {
 
   const shown = sections.reduce((n, s) => n + s.rows.length, 0)
 
-  const sortItems = SORT_KEYS.filter((k) => k !== 'expiry' || adapter.capabilities.billing).map((key) => ({
-    key,
-    label: t(`sort.${key}`),
-    icon: sort.key === key ? <CheckOutlined /> : undefined,
-    onClick: () => setSort(sort.key === key ? { key, desc: !sort.desc } : { key, desc: DEFAULT_DESC[key] }),
-  }))
+  const sortOptions = SORT_KEYS.filter((k) => k !== 'expiry' || adapter.capabilities.billing)
+  const onSort = (key: SortKey) => setSort(sort.key === key ? { key, desc: !sort.desc } : { key, desc: DEFAULT_DESC[key] })
 
   return (
     <div className="wrap pt-10 md:pt-16">
@@ -314,7 +310,7 @@ export function HomePage() {
 
         {settings.showOverview && (
           <div
-            className={`mt-4 grid grid-cols-3 gap-x-4 border-y border-line lg:gap-x-0 lg:divide-x lg:divide-line ${
+            className={`mt-4 grid grid-cols-2 gap-x-4 border-y border-line sm:grid-cols-3 lg:gap-x-0 lg:divide-x lg:divide-line ${
               settings.showCost && totals.cost ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
             }`}
           >
@@ -341,7 +337,11 @@ export function HomePage() {
             />
             <Metric
               label={t('overview.attention')}
-              className={settings.showCost && totals.cost ? 'col-span-2 lg:col-span-1' : 'col-span-3 lg:col-span-1'}
+              className={
+                settings.showCost && totals.cost
+                  ? 'col-span-1 sm:col-span-2 lg:col-span-1'
+                  : 'col-span-2 sm:col-span-3 lg:col-span-1'
+              }
               tone={totals.worst?.level === 'danger' ? 'text-danger' : totals.worst ? 'text-warn' : ''}
               value={totals.attention}
               sub={
@@ -353,6 +353,7 @@ export function HomePage() {
             {settings.showCost && totals.cost && (
               <Metric
                 label={t('overview.cost')}
+                className="col-span-2 sm:col-span-1"
                 value={`${totals.cost}${t('unit.perMonth')}`}
                 sub={
                   costTarget === 'CNY'
@@ -371,84 +372,121 @@ export function HomePage() {
       <section className="home-toolbar mt-8 flex flex-wrap items-center gap-2 md:flex-nowrap">
         {offerGroups && (
           <div className="flex items-center gap-1">
-            <Select
-              mode="multiple"
-              allowClear
-              maxTagCount="responsive"
-              value={pickedGroups}
-              onChange={(v) => setFilter({ groups: v as string[], region: pickedRegion })}
+            <MultiSelect
+              className="w-[154px] sm:w-[188px]"
+              values={pickedGroups}
+              onChange={(v) => setFilter({ groups: v, region: pickedRegion })}
               placeholder={`${t('toolbar.groups')} · ${t('toolbar.all')}`}
+              clearLabel={t('toolbar.clear')}
+              ariaLabel={t('toolbar.groups')}
               options={groups.map(([name, count]) => ({ value: name, label: `${name || t('toolbar.ungrouped')} (${count})` }))}
-              style={{ minWidth: 150 }}
-              aria-label={t('toolbar.groups')}
             />
-            <Tooltip title={t('toolbar.grouped')}>
+            <Tooltip content={t('toolbar.grouped')}>
               <Button
-                type={grouping === 'grouped' ? 'primary' : 'default'}
-                shape="circle"
-                icon={<ApartmentOutlined />}
+                variant={grouping === 'grouped' ? 'primary' : 'outline'}
+                size="icon"
+                className="rounded-full"
                 aria-label={t('toolbar.grouped')}
                 aria-pressed={grouping === 'grouped'}
+                title={t('toolbar.grouped')}
                 disabled={pickedGroups.length === 1}
                 onClick={() => setGrouping(grouping === 'grouped' ? 'flat' : 'grouped')}
-              />
+              >
+                <Network className="size-4" strokeWidth={1.7} aria-hidden="true" />
+              </Button>
             </Tooltip>
           </div>
         )}
 
         {offerRegions ? (
           <div className="scroll-x order-last flex min-w-0 basis-full gap-1 py-1 md:order-none md:flex-1 md:basis-auto" role="group" aria-label={t('toolbar.regions')}>
-            {regions.map(([code, count]) => (
-              <Tag.CheckableTag
-                key={code}
-                checked={pickedRegion === code}
-                onChange={() => setFilter({ groups: pickedGroups, region: pickedRegion === code ? null : code })}
-                aria-label={regionName(code, i18n.language)}
-              >
-                <span className="inline-flex items-center gap-1.5">
+            {regions.map(([code, count]) => {
+              const active = pickedRegion === code
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={regionName(code, i18n.language)}
+                  title={regionName(code, i18n.language)}
+                  onClick={() => setFilter({ groups: pickedGroups, region: active ? null : code })}
+                  className={cn(
+                    'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[11.5px] tracking-wide transition-[background-color,border-color,color,box-shadow] duration-150',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper',
+                    active
+                      ? 'border-ink bg-ink text-paper shadow-[0_1px_2px_rgb(0_0_0/0.16)]'
+                      : 'border-line bg-surface/70 text-muted hover:border-line-strong hover:bg-wash hover:text-ink',
+                  )}
+                >
                   <RegionFlag code={code} />
-                  <span className="font-mono tracking-wide">{code}</span>
-                  <span className="num text-muted">{count}</span>
-                </span>
-              </Tag.CheckableTag>
-            ))}
+                  <span>{code}</span>
+                  <span className={cn('num', active ? 'opacity-65' : 'text-muted')}>{count}</span>
+                </button>
+              )
+            })}
           </div>
         ) : (
           <div className="flex-1" />
         )}
 
         {filtering && (
-          <Button type="link" icon={<ClearOutlined />} onClick={() => setFilter({ groups: [], region: null })}>
+          <Button variant="link" size="sm" className="h-auto px-0 text-[13px]" onClick={() => setFilter({ groups: [], region: null })}>
+            <X className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
             {t('toolbar.clear')}
           </Button>
         )}
 
-        <Dropdown menu={{ items: sortItems }} trigger={['click']}>
-          <Button icon={<SwapOutlined />} aria-label={t('toolbar.sort')}>
-            <span className="hidden sm:inline">{t(`sort.${sort.key}`)}</span>
-            <span className="sr-only">{t('toolbar.sort')}</span>
-          </Button>
-        </Dropdown>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" className="sm:w-auto sm:px-4" aria-label={`${t('toolbar.sort')}: ${t(`sort.${sort.key}`)}`}>
+              <ArrowUpDown className="size-4" strokeWidth={1.7} aria-hidden="true" />
+              <span className="hidden sm:inline">{t(`sort.${sort.key}`)}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[200px]">
+            {sortOptions.map((key) => {
+              const active = sort.key === key
+              return (
+                <DropdownMenuItem
+                  key={key}
+                  onSelect={() => setSort(active ? { key, desc: !sort.desc } : { key, desc: DEFAULT_DESC[key] })}
+                  className={cn(active && 'bg-wash/60 font-medium')}
+                >
+                  <span className="grid size-4 shrink-0 place-items-center text-ink" aria-hidden="true">
+                    {active && <Check className="size-3.5" strokeWidth={2} />}
+                  </span>
+                  <span className="flex-1">{t(`sort.${key}`)}</span>
+                  {active && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                      {sort.desc ? <ArrowDown className="size-3" aria-hidden="true" /> : <ArrowUp className="size-3" aria-hidden="true" />}
+                      <span className="sr-only">{sort.desc ? t('toolbar.descending') : t('toolbar.ascending')}</span>
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              )
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        <Segmented
-          aria-label={t('toolbar.view')}
+        <Segmented<View>
+          ariaLabel={t('toolbar.view')}
           value={view}
-          onChange={(v) => setView(v as View)}
+          onChange={(v) => setView(v)}
           options={[
-            { value: 'ledger', label: <span title={t('toolbar.list')} aria-label={t('toolbar.list')}><UnorderedListOutlined /></span> },
-            { value: 'cards', label: <span title={t('toolbar.grid')} aria-label={t('toolbar.grid')}><AppstoreOutlined /></span> },
+            { value: 'ledger', ariaLabel: t('toolbar.list'), title: t('toolbar.list'), label: <List className="size-4" strokeWidth={1.8} aria-hidden="true" /> },
+            { value: 'cards', ariaLabel: t('toolbar.grid'), title: t('toolbar.grid'), label: <LayoutGrid className="size-4" strokeWidth={1.8} aria-hidden="true" /> },
           ]}
         />
 
         {view === 'ledger' && (
           <span className="hidden md:inline-flex">
-            <Segmented
-              aria-label={t('toolbar.density')}
+            <Segmented<'comfortable' | 'compact'>
+              ariaLabel={t('toolbar.density')}
               value={density}
-              onChange={(v) => setDensity(v as 'comfortable' | 'compact')}
+              onChange={(v) => setDensity(v)}
               options={[
-                { value: 'comfortable', label: <span title={t('toolbar.comfortable')} aria-label={t('toolbar.comfortable')}>≡</span> },
-                { value: 'compact', label: <span title={t('toolbar.compact')} aria-label={t('toolbar.compact')}>≣</span> },
+                { value: 'comfortable', ariaLabel: t('toolbar.comfortable'), title: t('toolbar.comfortable'), label: <Rows3 className="size-4" strokeWidth={1.8} aria-hidden="true" /> },
+                { value: 'compact', ariaLabel: t('toolbar.compact'), title: t('toolbar.compact'), label: <Rows4 className="size-4" strokeWidth={1.8} aria-hidden="true" /> },
               ]}
             />
           </span>
@@ -457,7 +495,7 @@ export function HomePage() {
 
       <section className="mt-4" data-stale={fed && connection !== 'open' ? '' : undefined}>
         {shown === 0 ? (
-          <Empty description={t('toolbar.empty')} className="py-16" />
+          <Empty description={t('toolbar.empty')} className="mt-4" />
         ) : (
           sections.map((section) => (
             <div key={section.name || 'ungrouped'}>
@@ -471,7 +509,7 @@ export function HomePage() {
                 </div>
               )}
               {view === 'cards' ? (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {section.rows.map((node) => (
                     <NodeCard key={node.id} node={node} snap={snapshots[node.id]} pending={!fed && !snapshots[node.id]} />
                   ))}
@@ -479,6 +517,9 @@ export function HomePage() {
               ) : (
                 <LedgerTable
                   density={density}
+                  sortKey={sort.key}
+                  sortDesc={sort.desc}
+                  onSort={onSort}
                   rows={section.rows.map<LedgerRow>((node) => ({ node, snap: snapshots[node.id], pending: !fed && !snapshots[node.id] }))}
                 />
               )}
