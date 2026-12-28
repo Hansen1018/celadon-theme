@@ -16,7 +16,7 @@ Tailwind CSS v4 实现的 shadcn/ui 风格组件套件，提供可访问的键�
   <a href="https://github.com/Hansen1018/celadon-theme/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Hansen1018/celadon-theme?style=flat-square&color=191B1A&label=release" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Hansen1018/celadon-theme/total?style=flat-square&color=191B1A" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Hansen1018/celadon-theme?style=flat-square&color=191B1A" /></a>
-  <img alt="CI" src="https://img.shields.io/badge/ci-passing-brightgreen?style=flat-square" />
+  <a href="https://github.com/Hansen1018/celadon-theme/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hansen1018/celadon-theme/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/Hansen1018/celadon-theme/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Hansen1018/celadon-theme?style=flat-square&color=53695A" /></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-53695A?style=flat-square" /></a>
   <br />
