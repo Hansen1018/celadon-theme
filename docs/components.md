@@ -34,7 +34,7 @@ mounts the `sonner` `<Toaster>`. Everything else is styled with the design token
   `--danger` and chart colours), radii, shadows and motion easing,
 - `@theme inline` maps them to Tailwind utilities such as `bg-paper`, `text-muted`,
   `border-line`, `shadow-card` and `font-sans`,
-- `[data-theme=dark]` swaps the light paper palette for the deep blue-grey slate,
+- `[data-theme=dark]` swaps the light paper palette for the deep ink-jade dark palette,
 - Radix open/close states use short scale/opacity keyframes, with a global
   `prefers-reduced-motion` fallback.
 

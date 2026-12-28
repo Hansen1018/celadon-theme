@@ -4,73 +4,73 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Celadon design tokens — the calm paper-and-sage palette.
+ * Celadon design tokens — the calm paper-and-sage palette (A · 瓷青墨玉).
  * paper / ink / muted / line / wash / sage / sage-text are the brand palette;
  * surface, faint, warn, good and danger are dashboard additions tuned to it.
  * The component layer is local shadcn/ui-style primitives (Radix + Tailwind v4).
  */
 :root {
-  --paper: #fafaf8;
+  --paper: #f5f7f3;
   --surface: #ffffff;
-  --ink: #191b1a;
-  --muted: #666e68;
-  --faint: #a3aba5;
-  --line: #dde1dc;
-  --line-strong: #c9cfc9;
-  --wash: #eff1ed;
-  --sage: #b8c8be;
-  --sage-text: #53695a;
-  --good: #3f7d5a;
-  --warn: #9a5b0b;
-  --warn-fill: #b07316;
+  --ink: #141b17;
+  --muted: #5c6a61;
+  --faint: #8b978f;
+  --line: #d8ded7;
+  --line-strong: #bfc9c0;
+  --wash: #ebf0eb;
+  --sage: #b4cdbd;
+  --sage-text: #1d6b4f;
+  --good: #2f7d55;
+  --warn: #92570d;
+  --warn-fill: #b06e14;
   --danger: #b3261e;
   --overlay: rgb(17 20 18 / 0.36);
   --elevation-card: 0 1px 2px rgb(24 37 27 / 0.04), 0 10px 28px -20px rgb(24 37 27 / 0.16);
   --elevation-card-hover: 0 2px 4px rgb(24 37 27 / 0.05), 0 18px 36px -20px rgb(24 37 27 / 0.22);
   --elevation-pop: 0 24px 48px -12px rgb(24 37 27 / 0.2), 0 0 0 1px rgb(24 37 27 / 0.06);
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --chart-1: #191b1a;
-  --chart-2: #6f8f7a;
-  --chart-3: #b08a4a;
-  --chart-4: #8a8fb8;
+  --chart-1: #1c3a2e;
+  --chart-2: #4e8f71;
+  --chart-3: #c08a39;
+  --chart-4: #5d79a8;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  /* Deep blue-grey slate — a cool blue-grey canvas instead of black. */
-  --paper: #1c2430;
-  --surface: #243040;
-  --ink: #edf2f8;
-  --muted: #a6b4c5;
-  --faint: #6f8197;
-  --line: #36465a;
-  --line-strong: #4c5e75;
-  --wash: #2c394a;
-  --sage: #6f8aa8;
-  --sage-text: #b6cbe2;
-  --good: #7ec59a;
+  /* Deep ink-jade — a quiet green-black canvas with misty celadon highlights. */
+  --paper: #0f1512;
+  --surface: #18211c;
+  --ink: #e8f0ea;
+  --muted: #9cac9f;
+  --faint: #6f8578;
+  --line: #2b3a32;
+  --line-strong: #3f5146;
+  --wash: #1f2b24;
+  --sage: #557660;
+  --sage-text: #7ac59f;
+  --good: #7cc79a;
   --warn: #e3b15c;
   --warn-fill: #e3b15c;
   --danger: #f18d86;
-  --overlay: rgb(6 12 20 / 0.62);
+  --overlay: rgb(6 12 10 / 0.62);
   --elevation-card: 0 1px 2px rgb(0 0 0 / 0.22), 0 12px 30px -22px rgb(0 0 0 / 0.55);
   --elevation-card-hover: 0 2px 4px rgb(0 0 0 / 0.25), 0 20px 40px -22px rgb(0 0 0 / 0.65);
-  --elevation-pop: 0 24px 64px -12px rgb(4 10 18 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.07);
-  --chart-1: #edf2f8;
-  --chart-2: #9dbad6;
+  --elevation-pop: 0 24px 64px -12px rgb(4 10 8 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --chart-1: #e8f0ea;
+  --chart-2: #7cc59f;
   --chart-3: #d6b26b;
-  --chart-4: #adaddb;
+  --chart-4: #91a8d4;
   color-scheme: dark;
 }
 
 @media (prefers-contrast: more) {
   :root {
-    --muted: #464c48;
-    --line: #9aa29c;
+    --muted: #3e4b43;
+    --line: #96a198;
   }
   :root[data-theme='dark'] {
-    --muted: #d5dde7;
-    --line: #74879e;
+    --muted: #d6e0d9;
+    --line: #86968b;
   }
 }
 

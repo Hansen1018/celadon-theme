@@ -16,10 +16,12 @@
 - **Smaller bundles.** Entry scripts are now about 320 kB gzipped per target (Komari
   319,776 bytes; Nezha 320,557 bytes), down from about 525 kB with Ant Design; CSS is about
   11 kB gzipped.
-- **Design tokens and polish.** Kept the paper-and-sage light palette and deep blue-grey dark
-  palette, and refined spacing, type, radii, borders, shadows, motion and hover/focus/disabled
-  states. Added accessible focus-visible rings, Radix open/close transitions and a reduced-motion
-  fallback; the mobile overview and card grid now fit down to 320 px.
+- **Design tokens and polish.** Adopted the selected **A · 瓷青墨玉** palette for both themes:
+  paper `#f5f7f3` / ink `#141b17` / accent `#1d6b4f` in light, and deep ink-jade
+  `#0f1512` / surface `#18211c` / accent `#7ac59f` in dark. Refined spacing, type, radii,
+  borders, shadows, motion and hover/focus/disabled states, added accessible focus-visible
+  rings, Radix open/close transitions and a reduced-motion fallback; the mobile overview and
+  card grid now fit down to 320 px.
 - **Accessibility.** WAI-ARIA radio-group segmented controls with arrow / Home / End keys,
   searchable listbox selects with active-descendant tracking, Radix dialog/dropdown/popover/
   tooltip semantics, `aria-sort` on sortable ledger headers, pressable Peak cut state and a
