@@ -124,6 +124,15 @@ pnpm check           # types, tests, i18n
 pnpm build && pnpm check:size && pnpm package
 ```
 
+Pull requests must follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)
+and carry at least one `type:*` label matching Type of Change plus at least one `area:*` label
+matching Affected Area; the `PR Template Check` workflow validates the description and labels.
+Run the same check locally with:
+
+```bash
+PR_LABELS="type:ci,area:scripts" node scripts/check-pr-template.mjs --body-file pr-body.md
+```
+
 Architecture, data flow and adding a backend: [docs/architecture.md](docs/architecture.md).
 The component layer: [docs/components.md](docs/components.md).
 

@@ -1,3 +1,5 @@
+> **Labels required:** apply at least one `type:*` label matching Type of Change and at least one `area:*` label matching Affected Area. The `PR Template Check` workflow validates both labels and this description.
+
 ## 📝 Description
 
 <!-- 1–3 sentences: what & why. Link the issue it closes: Fixes #N -->

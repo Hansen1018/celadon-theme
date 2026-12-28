@@ -2,7 +2,7 @@ name: PR Template Check
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   template:
-    name: Validate PR description
+    name: Validate PR description and labels
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,7 +25,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validate PR body against template
+      - name: Validate PR body and labels against template
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node scripts/check-pr-template.mjs

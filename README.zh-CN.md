@@ -120,6 +120,14 @@ pnpm check           # 类型、测试、i18n
 pnpm build && pnpm check:size && pnpm package
 ```
 
+提交 Pull Request 时请遵循 [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)，
+并至少添加一个与 Type of Change 匹配的 `type:*` 标签，以及至少一个与 Affected Area 匹配的
+`area:*` 标签；`PR Template Check` 工作流会检查描述和标签。可在本地运行同样的检查：
+
+```bash
+PR_LABELS="type:ci,area:scripts" node scripts/check-pr-template.mjs --body-file pr-body.md
+```
+
 架构、数据流与新增后端：[docs/architecture.md](docs/architecture.md)；
 组件层：[docs/components.md](docs/components.md)。
 

@@ -34,7 +34,8 @@
   Komari manifest description, the pull-request template and the brand banner; refreshed all
   documentation screenshots in light/dark desktop and mobile.
 - **CI.** Added GitHub Actions CI (typecheck, tests, i18n, build, size check and packaging on
-  Node 22 with pnpm) and a PR template compliance check backed by `scripts/check-pr-template.mjs`.
+  Node 22 with pnpm) and a PR template compliance check backed by `scripts/check-pr-template.mjs`,
+  including required `type:*` / `area:*` labels validated against the template selections.
 
 ## 0.1.1 — 2026-12-27
 
