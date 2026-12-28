@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Empty, Progress, Segmented, Statistic } from 'antd'
-import { ReloadOutlined } from '@ant-design/icons'
+import { RefreshCw } from 'lucide-react'
 import { adapter, useStore } from '@/app/store'
 import { duration, formatNumber } from '@/core/format'
 import type { OnlineHistory as OnlineHistoryData } from '@/core/model'
@@ -16,6 +15,11 @@ import {
   type OnlineDayRow,
   type OnlineSegment,
 } from '@/core/online-history'
+import { Button } from '@/components/ui/button'
+import { Empty } from '@/components/ui/empty'
+import { Progress } from '@/components/ui/progress'
+import { Segmented } from '@/components/ui/segmented'
+import { Statistic } from '@/components/ui/statistic'
 
 const DAY_OPTIONS = [1, 7, 30]
 const PERIODS_INITIAL_DAYS = 3
@@ -49,12 +53,12 @@ function DayRow({ row, timeZone, label }: { row: OnlineDayRow; timeZone: string 
     backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 3px, var(--line-strong) 3px, var(--line-strong) 4px)',
   }
   return (
-    <div className="rounded-[8px] bg-wash px-3 py-2.5">
+    <div className="rounded-xl border border-line/60 bg-wash/50 px-3 py-2.5">
       <div className="flex items-baseline justify-between gap-2 text-[12px]">
         <span className="num">{row.date}</span>
         <span className="num text-muted">{label(row.onlineSeconds)}</span>
       </div>
-      <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-line">
+      <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-line/80">
         {row.window.leftPct > 0 && (
           <span aria-hidden title={t('online.outsideWindow')} className="absolute inset-y-0 left-0" style={{ width: `${row.window.leftPct}%`, ...shade }} />
         )}
@@ -129,12 +133,14 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
   const offlineSeconds = Math.max(0, Math.round((data.windowEnd - data.windowStart) / 1000) - data.totalOnlineSeconds)
   const today = zonedDate(Date.now(), timeZone)
   const rate = Math.max(0, Math.min(100, data.onlineRate))
+  const statValueClass = 'text-[21px] leading-tight md:text-[22px] xl:text-[26px]'
 
   return (
     <div role="region" aria-label={t('online.title')}>
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="eyebrow mr-auto">{t('online.title')}</h3>
         <Segmented
+          ariaLabel={t('node.range')}
           value={days}
           onChange={(v) => {
             setDays(Number(v))
@@ -146,29 +152,31 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
             disabled: option > maxDays,
           }))}
         />
-        <Button icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)} />
+        <Button variant="outline" size="icon-sm" aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)}>
+          <RefreshCw className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
+        </Button>
       </div>
 
       <div className="mt-5 grid grid-cols-2 border-y border-line md:grid-cols-4 md:divide-x md:divide-line">
         <div className="min-w-0 py-5 md:px-5 md:first:pl-0">
-          <Statistic title={t('online.rate')} value={`${formatNumber(data.onlineRate, 1)}%`} styles={{ content: { fontSize: 26, fontWeight: 300 } }} />
-          <Progress percent={rate} showInfo={false} strokeColor="var(--sage-text)" railColor="var(--wash)" className="mt-1 w-24" />
+          <Statistic title={t('online.rate')} value={`${formatNumber(data.onlineRate, 1)}%`} valueClassName={statValueClass} />
+          <Progress className="mt-2 w-24" value={rate} barColor="var(--sage-text)" ariaLabel={t('online.rate')} />
         </div>
         <div className="min-w-0 py-5 md:px-5">
-          <Statistic title={t('online.totalOnline')} value={fmtDuration(data.totalOnlineSeconds)} styles={{ content: { fontSize: 26, fontWeight: 300 } }} />
-          <p className="num mt-1 text-[12px] text-muted">{range}</p>
+          <Statistic title={t('online.totalOnline')} value={fmtDuration(data.totalOnlineSeconds)} valueClassName={statValueClass} />
+          <p className="num mt-1.5 text-[12px] text-muted">{range}</p>
         </div>
         <div className="min-w-0 py-5 md:px-5">
-          <Statistic title={t('online.totalOffline')} value={fmtDuration(offlineSeconds)} styles={{ content: { fontSize: 26, fontWeight: 300 } }} />
-          <p className="num mt-1 text-[12px] text-muted">{range}</p>
+          <Statistic title={t('online.totalOffline')} value={fmtDuration(offlineSeconds)} valueClassName={statValueClass} />
+          <p className="num mt-1.5 text-[12px] text-muted">{range}</p>
         </div>
         <div className="min-w-0 py-5 md:px-5">
           <Statistic
             title={t('online.lastActive')}
             value={data.lastActive ? zonedClock(data.lastActive, timeZone, true) : t('online.never')}
-            styles={{ content: { fontSize: 26, fontWeight: 300 } }}
+            valueClassName={statValueClass}
           />
-          {data.lastActive && <p className="num mt-1 text-[12px] text-muted">{zonedDate(data.lastActive, timeZone)}</p>}
+          {data.lastActive && <p className="num mt-1.5 text-[12px] text-muted">{zonedDate(data.lastActive, timeZone)}</p>}
         </div>
       </div>
 
@@ -202,6 +210,7 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="eyebrow mr-auto">{mode === 'online' ? t('online.periods') : t('online.offlinePeriods')}</h3>
           <Segmented
+            ariaLabel={t('online.periods')}
             value={mode}
             onChange={(v) => {
               setMode(v as PeriodMode)
@@ -234,8 +243,8 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
                     <span
                       key={i}
                       title={segmentTitle(segment, group.date, timeZone, t('online.ongoing'), fmtDuration(segment.seconds))}
-                      className={`num inline-flex max-w-full items-center gap-1.5 rounded-[6px] px-2 py-1.5 text-[12px] ${
-                        segment.ongoing ? 'bg-sage/30 text-sage-text' : 'bg-wash text-muted'
+                      className={`num inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] ${
+                        segment.ongoing ? 'bg-sage/30 text-sage-text' : 'border border-line/60 bg-wash/70 text-muted'
                       }`}
                     >
                       {segment.ongoing && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />}
@@ -247,7 +256,7 @@ export function OnlineHistory({ nodeId }: { nodeId: string }) {
               </div>
             ))}
             {groups.length > visibleGroups && (
-              <Button block type="dashed" onClick={() => setVisibleGroups((n) => n + PERIODS_STEP)}>
+              <Button variant="outline" className="w-full border-dashed text-muted hover:text-ink" onClick={() => setVisibleGroups((n) => n + PERIODS_STEP)}>
                 {t('online.expandMore')}
               </Button>
             )}

@@ -1,5 +1,6 @@
-import { Progress } from 'antd'
 import { formatPercent } from '@/core/format'
+import { Progress } from '@/components/ui/progress'
+import { cn } from '@/components/ui/utils'
 
 export type Level = 'good' | 'warn' | 'danger'
 
@@ -20,29 +21,29 @@ const LEVEL_COLOR: Record<Level, string> = {
 }
 
 /**
- * A reading's usage bar. Ant Design's Progress supplies the track, accessibility and the
- * optional `steps` cells (one per CPU core or a fixed ten-block scale on the node page).
+ * A reading's usage bar, with optional `steps` cells (one per CPU core or a fixed
+ * ten-block scale on the node page).
  */
 export function ReadingBar({
   percent,
   level = 'good',
   steps,
   className = '',
+  ariaLabel,
 }: {
   percent: number
   level?: Level
   steps?: number
   className?: string
+  ariaLabel?: string
 }) {
   return (
     <Progress
-      className={`reading-bar ${className}`}
-      percent={Math.min(100, Math.max(0, percent))}
-      showInfo={false}
-      strokeColor={LEVEL_COLOR[level]}
-      railColor="var(--wash)"
+      className={cn('reading-bar', className)}
+      value={Math.min(100, Math.max(0, percent))}
       steps={steps}
-      size="small"
+      barColor={LEVEL_COLOR[level]}
+      ariaLabel={ariaLabel}
     />
   )
 }

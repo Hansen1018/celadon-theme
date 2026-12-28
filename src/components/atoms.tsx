@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { GlobalOutlined } from '@ant-design/icons'
-import { Tag } from 'antd'
+import { Globe } from 'lucide-react'
 import type { NodeInfo } from '@/core/model'
 import { FLAG_CODES } from '@/core/flags.manifest'
 import { regionFlagCode } from '@/core/region'
 import { daysUntil, duration, formatMoney, formatPercent, splitBytes, splitSpeed, type Parts } from '@/core/format'
+import { cn } from '@/components/ui/utils'
 
 export function StatusDot({ online, pending, className = '' }: { online: boolean; pending?: boolean; className?: string }) {
   const { t } = useTranslation()
@@ -92,7 +92,7 @@ export function useRelativeTime() {
 /** A region's flag, served from this site (`public/flags`, flag-icons 4:3). Decoration only. */
 export function RegionFlag({ code, className = '' }: { code: string; className?: string }) {
   const cc = regionFlagCode(code, FLAG_CODES)
-  if (!cc) return <GlobalOutlined className={`shrink-0 text-faint ${className}`} aria-hidden />
+  if (!cc) return <Globe className={cn('size-3.5 shrink-0 text-faint', className)} aria-hidden="true" />
   return (
     <img
       className={`flag ${className}`}
@@ -107,13 +107,18 @@ export function RegionFlag({ code, className = '' }: { code: string; className?:
   )
 }
 
-/** Two-letter region code with its flag, in an Ant Design tag. */
+/** Two-letter region code with its flag in a quiet outline chip. */
 export function RegionTag({ code, className = '' }: { code: string; className?: string }) {
   if (!code) return null
   return (
-    <Tag className={`region-tag ${className}`}>
+    <span
+      className={cn(
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-[6px] border border-line/80 bg-surface/70 px-1.5 font-mono text-[10.5px] leading-none tracking-wide text-muted',
+        className,
+      )}
+    >
       <RegionFlag code={code} />
-      <span className="font-mono text-[11px] tracking-wide">{code}</span>
-    </Tag>
+      <span>{code}</span>
+    </span>
   )
 }

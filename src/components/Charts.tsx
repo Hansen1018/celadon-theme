@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, Checkbox, Empty, Segmented, Skeleton } from 'antd'
-import { ReloadOutlined } from '@ant-design/icons'
+import { RefreshCw } from 'lucide-react'
 import {
   Area,
   AreaChart,
@@ -17,6 +16,13 @@ import { adapter, getLive, useStore } from '@/app/store'
 import type { HistoryPoint, NodeInfo, PingData, Snapshot } from '@/core/model'
 import { formatBytes, formatClock, formatNumber, formatPercent, formatSpeed } from '@/core/format'
 import { buildPingRows, cutPingPeaks, pingColor } from '@/core/ping'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Empty } from '@/components/ui/empty'
+import { Segmented } from '@/components/ui/segmented'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { OnlineHistory } from './OnlineHistory'
 
 type Tab = 'load' | 'ping' | 'online'
@@ -54,6 +60,46 @@ function chartRows(points: HistoryPoint[], series: Series[]) {
     for (const s of series) row[s.key] = s.pick(p)
     return row
   })
+}
+
+interface TipEntry {
+  name?: string | number
+  value?: unknown
+  color?: string
+}
+
+function ChartTip({
+  active,
+  payload,
+  label,
+  format,
+  labelFormat,
+}: {
+  active?: boolean
+  payload?: readonly TipEntry[]
+  label?: unknown
+  format: (value: number) => string
+  labelFormat: (value: unknown) => string
+}) {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="min-w-[132px] rounded-xl border border-line bg-surface/95 px-3 py-2 text-[12px] shadow-pop backdrop-blur-sm">
+      <p className="num mb-1.5 text-[10.5px] tracking-wide text-muted">{labelFormat(label)}</p>
+      <div className="space-y-1">
+        {payload.map((entry, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: entry.color ?? 'var(--chart-1)' }}
+            />
+            <span className="text-muted">{entry.name}</span>
+            <span className="num ml-auto pl-4 text-ink">{format(Number(entry.value))}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 function HistoryChart({
@@ -109,9 +155,9 @@ function HistoryChart({
           />
         )}
         <ChartTooltip
-          labelFormatter={(label: unknown) => fmt.tooltip(Number(label))}
-          formatter={(value: unknown) => format(Number(value))}
-          contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: 'var(--line)', background: 'var(--surface)' }}
+          cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '3 3' }}
+          wrapperStyle={{ outline: 'none' }}
+          content={<ChartTip format={format} labelFormat={(v) => fmt.tooltip(Number(v))} />}
         />
         {series.map((s) => (
           <Area
@@ -135,10 +181,10 @@ function HistoryChart({
 
 function ChartCard({ title, value, children }: { title: string; value?: string; children: ReactNode }) {
   return (
-    <Card size="small" className="chart-card" styles={{ body: { padding: 16 } }}>
+    <Card className="chart-card p-4">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] text-muted">{title}</h3>
-        {value && <p className="num truncate text-[13px]">{value}</p>}
+        <h3 className="text-[12.5px] font-medium tracking-[0.01em] text-muted">{title}</h3>
+        {value && <p className="num truncate text-[12.5px] text-ink">{value}</p>}
       </div>
       {children}
     </Card>
@@ -176,7 +222,7 @@ function LoadCharts({ node, points, hours, snap }: { node: NodeInfo; points: His
               pick: (p: HistoryPoint) => p.gpuUsage?.[i] ?? 0,
             }))}
           />
-          <ul className="mt-3 divide-y divide-line border-t border-line">
+          <ul className="mt-3 divide-y divide-line/70 border-t border-line/70">
             {gpuReadings.map((g, i) => (
               <li key={i} className="flex flex-wrap items-center gap-2 py-1.5 text-[12px]">
                 <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: pingColor(i) }} />
@@ -247,9 +293,9 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
   const rows = useMemo(() => (peakCut ? cutPingPeaks(baseRows) : baseRows), [baseRows, peakCut])
 
   return (
-    <Card size="small" styles={{ body: { padding: 16 } }}>
+    <Card className="p-4">
       <div className="-mt-1 mb-2 flex items-center justify-end">
-        <Button size="small" aria-pressed={peakCut} type={peakCut ? 'primary' : 'default'} onClick={() => setPeakCut((v) => !v)}>
+        <Button size="sm" variant={peakCut ? 'primary' : 'outline'} aria-pressed={peakCut} onClick={() => setPeakCut((v) => !v)}>
           {t('node.peakCut')}
         </Button>
       </div>
@@ -259,9 +305,9 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
           <XAxis dataKey="t" tickFormatter={(v: number) => fmt.axis(v)} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickLine={false} minTickGap={30} />
           <YAxis width={50} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={false} />
           <ChartTooltip
-            labelFormatter={(label: unknown) => fmt.tooltip(Number(label))}
-            formatter={(value: unknown) => `${formatNumber(Number(value), 0)} ms`}
-            contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: 'var(--line)', background: 'var(--surface)' }}
+            cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '3 3' }}
+            wrapperStyle={{ outline: 'none' }}
+            content={<ChartTip format={(v) => `${formatNumber(v, 0)} ms`} labelFormat={(v) => fmt.tooltip(Number(v))} />}
           />
           {data.tasks
             .filter((task) => !hidden.has(task.id))
@@ -280,25 +326,27 @@ function PingChart({ data, hours }: { data: PingData; hours: number }) {
             ))}
         </LineChart>
       </ResponsiveContainer>
-      <ul className="mt-4 divide-y divide-line border-t border-line">
+      <ul className="mt-4 divide-y divide-line/70 border-t border-line/70">
         {data.tasks.map((task) => (
-          <li key={task.id} className="flex flex-wrap items-center gap-3 py-2 text-[12px]">
-            <Checkbox
-              checked={!hidden.has(task.id)}
-              onChange={() =>
-                setHidden((h) => {
-                  const next = new Set(h)
-                  if (next.has(task.id)) next.delete(task.id)
-                  else next.add(task.id)
-                  return next
-                })
-              }
-            >
+          <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 text-[12px]">
+            <label htmlFor={`ping-task-${task.id}`} className="inline-flex cursor-pointer items-center gap-2.5">
+              <Checkbox
+                id={`ping-task-${task.id}`}
+                checked={!hidden.has(task.id)}
+                onCheckedChange={() =>
+                  setHidden((h) => {
+                    const next = new Set(h)
+                    if (next.has(task.id)) next.delete(task.id)
+                    else next.add(task.id)
+                    return next
+                  })
+                }
+              />
               <span className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="inline-block size-2 shrink-0 rounded-full" style={{ background: pingColor(data.tasks.indexOf(task)) }} />
                 {task.name}
               </span>
-            </Checkbox>
+            </label>
             <span className="num ml-auto text-muted">{t('node.avg')} {formatNumber(task.avg, 1)} ms</span>
             <span className="num text-muted">{t('node.min')} {formatNumber(task.min, 0)}</span>
             <span className="num text-muted">{t('node.max')} {formatNumber(task.max, 0)}</span>
@@ -314,8 +362,12 @@ function ChartSkeleton() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
-        <Card key={i} size="small">
-          <Skeleton active paragraph={{ rows: 3 }} />
+        <Card key={i} className="p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <Skeleton className="h-3 w-20 rounded-full" />
+            <Skeleton className="h-3 w-24 rounded-full" />
+          </div>
+          <Skeleton className="h-[170px] w-full rounded-xl" />
         </Card>
       ))}
     </div>
@@ -380,55 +432,69 @@ export function NodeCharts({ node, snap }: { node: NodeInfo; snap?: Snapshot }) 
 
   return (
     <section className="mt-16">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h2 className="mr-auto text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
-        {tabs.length > 1 && (
-          <Segmented
-            aria-label={t('node.charts')}
-            value={tab}
-            onChange={(k) => {
-              setTab(k as Tab)
-              setError(false)
-            }}
-            options={tabs.map((k) => ({
-              label: t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline'),
-              value: k,
-            }))}
-          />
-        )}
-        {activeRanges.length > 1 && (
-          <Segmented value={activeRange} onChange={(v) => onChangeRange(Number(v))} options={activeRanges.map((h) => ({ label: rangeLabel(h), value: h }))} />
-        )}
-        {((tab === 'load' && range > 0) || tab === 'ping') && (
-          <Button icon={<ReloadOutlined />} aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)} />
-        )}
-      </div>
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          setTab(next as Tab)
+          setError(false)
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <h2 className="mr-auto text-[24px] font-light tracking-[-0.02em]">{t('node.charts')}</h2>
+          {tabs.length > 1 && (
+            <TabsList aria-label={t('node.charts')}>
+              {tabs.map((k) => (
+                <TabsTrigger key={k} value={k}>
+                  {t(k === 'load' ? 'node.tabLoad' : k === 'ping' ? 'node.tabPing' : 'node.tabOnline')}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          )}
+          {activeRanges.length > 1 && (
+            <Segmented
+              ariaLabel={t('node.range')}
+              value={activeRange}
+              onChange={(v) => onChangeRange(Number(v))}
+              options={activeRanges.map((h) => ({ label: rangeLabel(h), value: h }))}
+            />
+          )}
+          {((tab === 'load' && range > 0) || tab === 'ping') && (
+            <Button variant="outline" size="icon-sm" aria-label={t('node.refresh')} onClick={() => setNonce((n) => n + 1)}>
+              <RefreshCw className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
+            </Button>
+          )}
+        </div>
 
-      {tab === 'load' && range === 0 && !adapter.capabilities.history && <p className="mt-3 text-[13px] text-muted">{t('node.liveOnly')}</p>}
+        {tab === 'load' && range === 0 && !adapter.capabilities.history && (
+          <p className="mt-3 text-[13px] text-muted">{t('node.liveOnly')}</p>
+        )}
 
-      <div className="mt-4">
-        {error ? (
-          <Empty description={t('app.loadError')} className="py-16" />
-        ) : tab === 'load' ? (
-          points === null ? (
+        <TabsContent value="load" className="mt-4 focus-visible:outline-none">
+          {error ? (
+            <Empty description={t('app.loadError')} className="py-16" />
+          ) : points === null ? (
             <ChartSkeleton />
           ) : points.length < 2 && range > 0 ? (
             <Empty description={t('node.noHistory')} className="py-16" />
           ) : (
             <LoadCharts node={node} points={points} hours={range || 0.25} snap={snap} />
-          )
-        ) : tab === 'ping' ? (
-          pingData === null ? (
+          )}
+        </TabsContent>
+        <TabsContent value="ping" className="mt-4 focus-visible:outline-none">
+          {error ? (
+            <Empty description={t('app.loadError')} className="py-16" />
+          ) : pingData === null ? (
             <ChartSkeleton />
           ) : pingData.tasks.length === 0 ? (
             <Empty description={t('node.noPing')} className="py-16" />
           ) : (
             <PingChart data={pingData} hours={pingRange} />
-          )
-        ) : (
+          )}
+        </TabsContent>
+        <TabsContent value="online" className="mt-4 focus-visible:outline-none">
           <OnlineHistory nodeId={node.id} />
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
     </section>
   )
 }
