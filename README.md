@@ -70,10 +70,10 @@ model the UI knows, and `src/adapters/{komari,nezha,demo}` maps each API onto it
 
 ## Install
 
-**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.1.1.zip` → select
+**Komari** — Admin panel → Settings → Theme → upload `celadon-komari-v0.2.0.zip` → select
 **Celadon**. Details and upgrades: [docs/install-komari.md](docs/install-komari.md).
 
-**Nezha** — unzip `celadon-nezha-v0.1.1.zip`, then mount `celadon-dist/` over the template the
+**Nezha** — unzip `celadon-nezha-v0.2.0.zip`, then mount `celadon-dist/` over the template the
 dashboard uses:
 
 ```yaml

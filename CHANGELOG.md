@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-28
+
 - **Local shadcn/ui-style component layer.** Replaced Ant Design 6 and
   `@ant-design/icons` with in-repo components in `src/components/ui/` built on Radix UI
   primitives and Tailwind CSS v4. Buttons, inputs, cards, badges, alerts, selects and

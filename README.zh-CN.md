@@ -67,10 +67,10 @@ Tailwind CSS v4 实现的 shadcn/ui 风格组件套件，提供可访问的键�
 
 ## 安装
 
-**Komari** — 管理后台 → 设置 → 主题 → 上传 `celadon-komari-v0.1.1.zip` → 选择 **Celadon**。
+**Komari** — 管理后台 → 设置 → 主题 → 上传 `celadon-komari-v0.2.0.zip` → 选择 **Celadon**。
 详见 [docs/install-komari.md](docs/install-komari.md)。
 
-**Nezha** — 解压 `celadon-nezha-v0.1.1.zip`，把 `celadon-dist/` 挂载到 dashboard 使用的模板目录：
+**Nezha** — 解压 `celadon-nezha-v0.2.0.zip`，把 `celadon-dist/` 挂载到 dashboard 使用的模板目录：
 
 ```yaml
 services:

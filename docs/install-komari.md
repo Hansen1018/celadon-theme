@@ -4,7 +4,7 @@ Celadon works with Komari 1.4 and later (tested on 1.5.0).
 
 ## From the admin panel
 
-1. Download `celadon-komari-v0.1.1.zip` from the releases page.
+1. Download `celadon-komari-v0.2.0.zip` from the releases page.
 2. Open **Settings → Theme** in the Komari admin panel and upload the zip.
 3. Select **Celadon**. The theme's own settings appear on the same page.
 
@@ -17,7 +17,7 @@ field of `komari-theme.json` (`celadon-theme`), and the directory name must matc
 ```bash
 # on the Komari host: the directory mounted at /app/data
 DATA=/path/to/komari/data
-unzip celadon-komari-v0.1.1.zip -d "$DATA"/theme/celadon-theme
+unzip celadon-komari-v0.2.0.zip -d "$DATA"/theme/celadon-theme
 ```
 
 Then select **Celadon** under Settings → Theme in the admin panel.
@@ -59,7 +59,7 @@ the SPA fallback — a request for a hashed asset that no longer exists returns 
 blank page. Copying over the directory keeps the old hashed files around for visitors mid-session:
 
 ```bash
-unzip -o celadon-komari-v0.1.1.zip -d /tmp/celadon
+unzip -o celadon-komari-v0.2.0.zip -d /tmp/celadon
 DATA=/path/to/komari/data
 sudo cp -r /tmp/celadon/. "$DATA"/theme/celadon-theme/
 sudo docker restart komari
