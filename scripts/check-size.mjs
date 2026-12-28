@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
-// Ant Design + Recharts are the point of this theme; the gate only catches accidental growth.
+// React, Recharts and the local UI kit are the point of this theme; the gate only catches accidental growth.
 const limit = Number(process.env.CELADON_SIZE_LIMIT ?? 600000)
 
 try {

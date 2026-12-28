@@ -5,11 +5,12 @@
 # Celadon 青瓷
 
 **为 [Komari](https://github.com/komari-monitor/komari) 和 [Nezha](https://github.com/nezhahq/nezha)
-打造的平静状态页主题，基于 Ant Design 重新实现。**
+打造的平静状态页主题，使用基于 Radix UI 与 Tailwind CSS v4 的本地 shadcn/ui 风格组件实现。**
 
 Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与信息结构：顶部总览带、
-节点台账、节点详情页以及实时和历史图表。不同之处在于 UI 层——按钮、表格、弹窗、标签页和
-统计数字都交给成熟的组件库，而不是手写。
+节点台账、节点详情页以及实时和历史图表。不同之处在于 UI 层——仓库内基于 Radix 基础组件与
+Tailwind CSS v4 实现的 shadcn/ui 风格组件套件，提供可访问的键盘、焦点与浮层行为，而不是引入
+重型运行时组件库。
 
 <p align="center">
   <a href="https://github.com/Hansen1018/celadon-theme/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Hansen1018/celadon-theme?style=flat-square&color=191B1A&label=release" /></a>
@@ -35,10 +36,13 @@ Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与�
 
 ## 技术栈
 
-- **Ant Design 6**：Button、Select、Segmented、Tabs、Table、Modal、Descriptions、Statistic、
-  Progress、Dropdown、Tag、Skeleton、Empty 等
+- **本地 shadcn/ui 风格组件**：`src/components/ui/` 中的 Button、Select、MultiSelect、
+  Segmented、Tabs、Table、Dialog、Dropdown、Popover、Tooltip、Checkbox、Switch、
+  Descriptions、Statistic、Progress、Badge、Skeleton、Empty，样式使用 Tailwind CSS v4
+- **Radix UI**：为本地组件提供可访问的 Dialog、Popover、Dropdown Menu、Tabs、Checkbox、
+  Switch 与 Tooltip 基础能力
 - **Recharts 3**：所有折线图与面积图
-- React 19、TypeScript、Vite 8、Tailwind CSS v4（只做布局与设计令牌）
+- React 19、TypeScript、Vite 8、Tailwind CSS v4、lucide-react 图标、sonner 提示
 - i18next：English、简体中文、繁體中文、日本語
 
 主题是一个 React 应用加每后端一个薄适配器：UI 只认识 `src/core/model.ts`，
@@ -47,7 +51,7 @@ Celadon 沿用 [zool-theme](https://github.com/foru17/zool-theme) 的布局与�
 ## 功能
 
 - **一眼看全**：在线节点、带宽、流量、需要注意的节点和月度成本。
-- **两种首页视图**：Ant Design Table 台账适合多节点比对，卡片视图适合单节点浏览；支持分组、
+- **两种首页视图**：密集台账适合多节点比对，卡片视图适合单节点浏览；支持分组、
   地区筛选和排序，筛选条件会同步到 URL。
 - **节点详情**：CPU / 内存 / 磁盘 / 网络 / 负载、系统 / 网络 / 账单信息、7 天上报网格，以及
   **负载 / 延迟 / 在线** 三个图表的 Charts 区，延迟目标各有颜色圆点，并支持「消峰」。
@@ -122,10 +126,12 @@ pnpm build && pnpm check:size && pnpm package
 ## 致谢
 
 布局与产品概念取自 [zool-theme](https://github.com/foru17/zool-theme)（MIT，
-[@luoleiorg](https://x.com/luoleiorg)）。Celadon 把手写 UI 层换成
-[Ant Design](https://ant.design)（MIT）、[Recharts](https://recharts.org)（MIT）与
-[Ant Design 图标](https://ant.design)（MIT）。字体 [Inter](https://rsms.me/inter/)（SIL OFL）；
-国旗 [flag-icons](https://github.com/lipis/flag-icons)（MIT）；系统图标
+[@luoleiorg](https://x.com/luoleiorg)）。Celadon 把手写 UI 层换成基于
+[Radix UI](https://www.radix-ui.com)（MIT）与 [Tailwind CSS](https://tailwindcss.com)（MIT）
+的本地 shadcn/ui 风格组件，并配合 [Recharts](https://recharts.org)（MIT）、
+[lucide](https://lucide.dev)（ISC）图标与 [sonner](https://sonner.emilkowal.ski)（MIT）提示。
+字体 [Inter](https://rsms.me/inter/)（SIL OFL）；国旗
+[flag-icons](https://github.com/lipis/flag-icons)（MIT）；系统图标
 [Simple Icons](https://simpleicons.org)（CC0）。
 
 ## 许可

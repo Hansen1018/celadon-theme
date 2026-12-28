@@ -21,7 +21,7 @@ Fixes #
 
 <!-- Pick all that apply -->
 
-- [ ] `src/components/` (Ant Design UI)
+- [ ] `src/components/` (UI kit, Radix + Tailwind)
 - [ ] `src/app/` (store, router, preferences)
 - [ ] `src/core/` (model, formatting, settings)
 - [ ] `src/adapters/komari/`
